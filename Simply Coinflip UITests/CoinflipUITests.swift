@@ -12,8 +12,8 @@ final class CoinflipUITests: XCTestCase {
 
         screen.app.tap()
 
-        XCTAssertTrue(screen.resultIcon.waitForExistence(timeout: 3))
-        XCTAssertTrue(["It's Heads!", "It's Tails!"].contains(screen.resultText.label))
+        XCTAssertTrue(screen.waitForResult())
+        XCTAssertTrue(screen.resultIcon.exists)
     }
 
     @MainActor
@@ -21,7 +21,7 @@ final class CoinflipUITests: XCTestCase {
         let screen = CoinflipScreen.launch()
 
         screen.app.tap()
-        XCTAssertTrue(screen.resultIcon.waitForExistence(timeout: 3))
+        XCTAssertTrue(screen.waitForResult())
         XCTAssertFalse(screen.anyTallyElementExists)
 
         screen.app.tap()
@@ -38,7 +38,7 @@ final class CoinflipUITests: XCTestCase {
 
         screen.app.doubleTap()
 
-        XCTAssertTrue(screen.resultIcon.waitForExistence(timeout: 3))
+        XCTAssertTrue(screen.waitForResult())
         XCTAssertTrue(screen.headsCountIcon.waitForExistence(timeout: 3))
         XCTAssertEqual(screen.tallyTotal, 2)
     }
@@ -48,7 +48,7 @@ final class CoinflipUITests: XCTestCase {
         let screen = CoinflipScreen.launch()
 
         screen.app.tap()
-        XCTAssertTrue(screen.resultIcon.waitForExistence(timeout: 3))
+        XCTAssertTrue(screen.waitForResult())
 
         screen.app.swipeUp()
         XCTAssertTrue(screen.waitForResultToClear())
@@ -59,7 +59,7 @@ final class CoinflipUITests: XCTestCase {
         let screen = CoinflipScreen.launch()
 
         screen.app.tap()
-        XCTAssertTrue(screen.resultIcon.waitForExistence(timeout: 3))
+        XCTAssertTrue(screen.waitForResult())
         screen.app.tap()
         XCTAssertTrue(screen.headsCountIcon.waitForExistence(timeout: 5))
 
@@ -90,6 +90,14 @@ private struct CoinflipScreen {
     private var tallyElements: [XCUIElement] { [headsCountIcon, headsCount, tailsCountIcon, tailsCount] }
     var allTallyElementsExist: Bool { tallyElements.allSatisfy(\.exists) }
     var anyTallyElementExists: Bool { tallyElements.contains(where: \.exists) }
+
+    /// Waits for the coin to land and the result text to show. The result
+    /// icon is no use for this: the idle coin shows one before any flip.
+    func waitForResult(timeout: TimeInterval = 10) -> Bool {
+        let landed = NSPredicate(format: "label IN %@", ["It's Heads!", "It's Tails!"])
+        let expectation = XCTNSPredicateExpectation(predicate: landed, object: resultText)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
 
     /// Waits for the result text to go blank, as it is after a reset.
     func waitForResultToClear(timeout: TimeInterval = 3) -> Bool {

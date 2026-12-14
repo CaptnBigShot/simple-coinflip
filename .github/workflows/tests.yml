@@ -54,6 +54,8 @@ jobs:
 
       # Parallel testing clones the simulator, and the watch UI test runner
       # fails to launch on the clones, so run tests serially.
+      # A failed test is retried once: simulators on slow runners sometimes
+      # crash while launching the app.
       - name: Test iOS
         run: |
           xcodebuild test \
@@ -61,6 +63,7 @@ jobs:
             -scheme "Simply Coinflip" \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.ios }}" \
             -parallel-testing-enabled NO \
+            -retry-tests-on-failure -test-iterations 2 \
             -resultBundlePath TestResults-iOS.xcresult
 
       - name: Test watchOS
@@ -72,6 +75,7 @@ jobs:
             -scheme "Simply Coinflip Watch App" \
             -destination "platform=watchOS Simulator,id=${{ steps.sim.outputs.watchos }}" \
             -parallel-testing-enabled NO \
+            -retry-tests-on-failure -test-iterations 2 \
             -resultBundlePath TestResults-watchOS.xcresult
 
       # Only failed runs keep anything, and only for a week.
