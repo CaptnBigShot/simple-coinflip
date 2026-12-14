@@ -13,7 +13,11 @@ struct MatchView: View {
         var kind: MatchSendKind
     }
 
+    /// The match as it stands, sent the moment the coin is tapped.
     @State private var current: CoinflipMatch
+    /// The match the screen shows. It catches up with `current` when the coin
+    /// lands, so the score doesn't change while the coin is in the air.
+    @State private var revealed: CoinflipMatch
     @State private var reveal = CoinReveal()
     @State private var call: CoinflipResult?
     @State private var isSending = false
@@ -25,11 +29,12 @@ struct MatchView: View {
         self.me = me
         self.actions = actions
         _current = State(initialValue: match)
+        _revealed = State(initialValue: match)
     }
 
     private var myIndex: Int? { current.index(of: me) }
-    private var needsCall: Bool { current.callsIt && current.canFlip(as: myIndex) }
-    private var shown: CoinflipResult? { current.winner ?? current.rounds.last?.result }
+    private var needsCall: Bool { revealed.callsIt && revealed.canFlip(as: myIndex) }
+    private var shown: CoinflipResult? { revealed.winner ?? revealed.rounds.last?.result }
 
     var body: some View {
         ScrollView {
@@ -49,7 +54,11 @@ struct MatchView: View {
             .frame(maxWidth: .infinity)
         }
         .onChange(of: match) { _, newMatch in
+            // After a send, Messages hands back the match just flipped here:
+            // that one is revealed when the coin lands, not now.
+            guard newMatch != current else { return }
             current = newMatch
+            revealed = newMatch
             call = nil
         }
         .sensoryFeedback(.impact(weight: .light), trigger: landed)
@@ -67,15 +76,15 @@ struct MatchView: View {
     }
 
     private func side(_ side: CoinflipResult, id: String) -> some View {
-        let isLoser = current.winner.map { $0 != side } ?? false
+        let isLoser = revealed.winner.map { $0 != side } ?? false
         return VStack(spacing: 6) {
             MatchCoin(result: side, size: 36)
-            Text(current.name(of: side))
+            Text(revealed.name(of: side))
                 .font(.headline)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
-            if current.bestOf >= 3 {
-                Text("\(current.wins(side))")
+            if revealed.bestOf >= 3 {
+                Text("\(revealed.wins(side))")
                     .font(.system(size: 44, weight: .bold).monospacedDigit())
                     .accessibilityIdentifier(id)
             }
@@ -101,15 +110,15 @@ struct MatchView: View {
     /// Before the first flip, the rules; after it, the match's status.
     private var statusText: String {
         if !reveal.isRevealed { return "Flipping…" }
-        guard current.rounds.isEmpty else { return current.statusText }
-        return current.bestOf == 1 ? "One flip decides it" : "Best of \(current.bestOf) · first to \(current.winsNeeded)"
+        guard revealed.rounds.isEmpty else { return revealed.statusText }
+        return revealed.bestOf == 1 ? "One flip decides it" : "Best of \(revealed.bestOf) · first to \(revealed.winsNeeded)"
     }
 
     /// Why this person can't flip, if they can't.
     private var hint: String? {
-        if current.isOver { return nil }
-        switch current.flipper {
-        case .turns where !current.canFlip(as: myIndex):
+        if revealed.isOver { return nil }
+        switch revealed.flipper {
+        case .turns where !revealed.canFlip(as: myIndex):
             return "Waiting for the next person to flip"
         case .starter where myIndex != 0:
             return "Only the person who started this match can flip"
@@ -120,10 +129,10 @@ struct MatchView: View {
 
     @ViewBuilder
     private var rounds: some View {
-        if !current.rounds.isEmpty {
+        if !revealed.rounds.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(Array(current.rounds.enumerated()), id: \.offset) { index, round in
+                    ForEach(Array(revealed.rounds.enumerated()), id: \.offset) { index, round in
                         chip(round, number: index + 1)
                     }
                 }
@@ -135,7 +144,7 @@ struct MatchView: View {
 
     private func chip(_ round: CoinflipMatch.Round, number: Int) -> some View {
         HStack(spacing: 4) {
-            Text("\(number) · \(current.name(of: round.result))" + (round.flipper == myIndex && myIndex != nil ? " · You" : ""))
+            Text("\(number) · \(revealed.name(of: round.result))" + (round.flipper == myIndex && myIndex != nil ? " · You" : ""))
             if let calledIt = round.calledIt {
                 Image(systemName: calledIt ? "checkmark" : "xmark")
             }
@@ -157,7 +166,7 @@ struct MatchView: View {
                 }
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("MatchRetry")
-            } else if current.isOver {
+            } else if revealed.isOver {
                 Button { send(current.rematch(), .rematch) } label: {
                     Label("Rematch", systemImage: "arrow.counterclockwise").frame(maxWidth: .infinity)
                 }
@@ -168,7 +177,7 @@ struct MatchView: View {
                 if needsCall {
                     Picker("Call It", selection: $call) {
                         ForEach(CoinflipResult.allCases, id: \.self) { side in
-                            Text(current.name(of: side)).tag(CoinflipResult?.some(side))
+                            Text(revealed.name(of: side)).tag(CoinflipResult?.some(side))
                         }
                     }
                     .pickerStyle(.segmented)
@@ -180,7 +189,7 @@ struct MatchView: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(!canFlipNow)
                     .accessibilityIdentifier("MatchFlipButton")
-                if current.canSkipTurn && current.nextFlipper != myIndex {
+                if revealed.canSkipTurn && revealed.nextFlipper != myIndex {
                     Button(action: skipTurn) {
                         Text("Skip Their Turn").frame(maxWidth: .infinity)
                     }
@@ -195,12 +204,12 @@ struct MatchView: View {
     }
 
     private var canFlipNow: Bool {
-        reveal.isRevealed && !isSending && current.canFlip(as: myIndex) && (!current.callsIt || call != nil)
+        reveal.isRevealed && !isSending && revealed.canFlip(as: myIndex) && (!revealed.callsIt || call != nil)
     }
 
     private var flipTitle: String {
-        if !current.canFlip(as: myIndex) { return "Not Your Turn" }
-        if current.callsIt && call == nil { return "Call a Side First" }
+        if !revealed.canFlip(as: myIndex) { return "Not Your Turn" }
+        if revealed.callsIt && call == nil { return "Call a Side First" }
         return "Flip"
     }
 
@@ -219,7 +228,10 @@ struct MatchView: View {
         if let flipID {
             Task {
                 try? await Task.sleep(for: .seconds(1))
-                withAnimation { reveal.land(flipID) }
+                withAnimation {
+                    reveal.land(flipID)
+                    if reveal.isRevealed { revealed = current }
+                }
                 landed += 1
             }
         }
@@ -229,6 +241,7 @@ struct MatchView: View {
         var next = current
         next.skipTurn()
         current = next
+        revealed = next
         send(next, .update)
     }
 

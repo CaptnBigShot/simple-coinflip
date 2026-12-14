@@ -50,6 +50,8 @@ final class MatchUITests: XCTestCase {
         let rematch = screen.app.buttons["MatchRematchButton"]
         for _ in 0..<3 where !rematch.exists {
             screen.flip()
+            // The score, and Rematch, show once the coin lands.
+            XCTAssertTrue(screen.waitForLabel(of: screen.status, matching: "(?!Flipping).*"))
         }
         XCTAssertTrue(rematch.waitForExistence(timeout: 3))
         XCTAssertTrue(screen.waitForLabel(of: screen.status, matching: "(Burgers|Shawarma) wins 2–[01]"))
