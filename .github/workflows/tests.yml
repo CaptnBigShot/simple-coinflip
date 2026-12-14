@@ -1,12 +1,12 @@
 name: Tests
 
-# Docs- and script-only changes don't affect the app, so they skip CI.
+# Pushes to main run these tests through deploy.yml, before the upload.
 on:
-  push:
-    branches: [main]
-    paths-ignore: ["**.md", "docs/**", "scripts/**", ".gitignore"]
+  # Changes to docs, scripts or the App Store listing don't affect the app,
+  # so they skip CI.
   pull_request:
-    paths-ignore: ["**.md", "docs/**", "scripts/**", ".gitignore"]
+    paths-ignore: ["**.md", "docs/**", "scripts/**", "fastlane/metadata/**", "fastlane/screenshots/**", ".gitignore"]
+  workflow_call:
   workflow_dispatch:
 
 # Read-only: the workflow only checks out code and runs tests.
@@ -14,9 +14,9 @@ permissions:
   contents: read
 
 # A newer push to the same PR makes the running one pointless, so cancel it.
-# Runs on main are left to finish.
+# Other runs are left to finish.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: tests-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -25,7 +25,10 @@ jobs:
   # needed (they can be slow to get).
   test:
     name: Tests
-    runs-on: macos-15
+    # Apple Silicon by default. When those runners are short (jobs sit at
+    # "Waiting for a runner"), set the repository variable MACOS_RUNNER to
+    # another label, e.g. macos-15-intel.
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-15' }}
     # A healthy run takes about 10 minutes; the default limit is 6 hours.
     timeout-minutes: 30
     steps:

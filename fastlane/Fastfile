@@ -1,0 +1,190 @@
+# Builds, uploads and releases Simply Coinflip. CI runs `beta` on every push
+# to main and `release` on every vX.Y.Z tag (.github/workflows/deploy.yml).
+# `setup_signing` and `download_listing` are run by hand, once.
+#
+# App Store Connect API key, from the environment:
+#   ASC_KEY_ID, ASC_ISSUER_ID, and either ASC_KEY_P8 (the key itself, in CI)
+#   or ASC_KEY_PATH (the downloaded AuthKey_….p8 file, on your Mac).
+
+require "base64"
+require "open3"
+
+opt_out_usage # No analytics to fastlane.
+skip_docs     # Don't write fastlane/README.md.
+default_platform(:ios)
+
+PROJECT = "Simply Coinflip.xcodeproj"
+SCHEME = "Simply Coinflip"
+TARGETS = {
+  "Simply Coinflip" => "simplesoftworks.simply-coinflip",
+  "Simply Coinflip Watch App" => "simplesoftworks.simply-coinflip.watchkitapp"
+}
+APP_ID = TARGETS["Simply Coinflip"]
+ENVIRONMENT = "app-store" # The GitHub environment that holds the secrets.
+
+platform :ios do
+  desc "Build the app and upload it to TestFlight"
+  lane :beta do
+    upload_build(wait: false)
+  end
+
+  desc "Submit the build of this commit for App Review, with the listing in fastlane/; " \
+       "it goes live once approved"
+  lane :release do
+    version = marketing_version
+    tag = ENV["GITHUB_REF_NAME"] || sh("git describe --tags --exact-match", log: false).strip
+    unless tag == "v#{version}"
+      UI.user_error!("Tag #{tag} doesn't match the app version #{version}. Tag v#{version}, " \
+                     "or change MARKETING_VERSION in the project first.")
+    end
+    unless system("git", "merge-base", "--is-ancestor", "HEAD", "origin/main")
+      UI.user_error!("#{tag} isn't on main. Only release commits that are on main.")
+    end
+
+    notes = File.join(__dir__, "metadata", "en-US", "release_notes.txt")
+    UI.user_error!("Write the release notes in #{notes} first") if File.read(notes).strip.empty?
+
+    connect_api_key
+    build = build_number
+    app = Spaceship::ConnectAPI::App.find(APP_ID)
+    if Spaceship::ConnectAPI::Build.all(app_id: app.id, version: version, build_number: build.to_s).empty?
+      UI.important("TestFlight has no build #{version} (#{build}) yet, so building it now")
+      upload_build(wait: true)
+    else
+      UI.message("Using TestFlight build #{version} (#{build})")
+      FastlaneCore::BuildWatcher.wait_for_build_processing_to_be_complete(
+        app_id: app.id, platform: "ios", app_version: version, build_version: build.to_s, poll_interval: 30
+      )
+    end
+
+    # App Store Connect copies the last version's screenshots into a new
+    # version, and its API only gives back re-rendered copies of them. So
+    # upload the ones in the repo only when they have changed since the last
+    # release; the first set in the repo came from App Store Connect.
+    previous = sh("git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || true", log: false).strip
+    new_screenshots = !previous.empty? && !system("git", "diff", "--quiet", previous, "HEAD", "--", "fastlane/screenshots")
+    UI.message(new_screenshots ? "Uploading the screenshots, changed since #{previous}" : "Keeping the screenshots in App Store Connect")
+
+    upload_to_app_store(
+      app_identifier: APP_ID,
+      app_version: version,
+      build_number: build.to_s,
+      skip_binary_upload: true,
+      metadata_path: "fastlane/metadata",
+      screenshots_path: "fastlane/screenshots",
+      skip_screenshots: !new_screenshots,
+      overwrite_screenshots: true,
+      submit_for_review: true,
+      automatic_release: true,
+      submission_information: { add_id_info_uses_idfa: false },
+      run_precheck_before_submit: false,
+      force: true # Don't stop to show a preview.
+    )
+  end
+
+  desc "One-time: create a distribution certificate for CI and store it, with the " \
+       "API key, as secrets of the #{ENVIRONMENT} GitHub environment"
+  lane :setup_signing do
+    UI.user_error!("Set ASC_KEY_PATH to the downloaded AuthKey_….p8 file") unless ENV["ASC_KEY_PATH"]
+    key_path = File.expand_path(ENV["ASC_KEY_PATH"])
+    sh("gh", "auth", "status", log: false)
+    connect_api_key
+    # The private key is made here and goes only to GitHub: nothing is written
+    # to disk or to a keychain.
+    type = Spaceship::ConnectAPI::Certificate::CertificateType::DISTRIBUTION
+    csr, private_key = Spaceship::ConnectAPI::Certificate.create_certificate_signing_request(certificate_type: type)
+    certificate = Spaceship::ConnectAPI::Certificate.create(certificate_type: type, csr_content: csr.to_pem)
+    UI.message("Created distribution certificate #{certificate.id}, valid until #{certificate.expiration_date}")
+    set_secret("DIST_CERT", certificate.certificate_content) # Base64 DER.
+    set_secret("DIST_CERT_KEY", private_key.to_pem)
+    set_secret("ASC_KEY_ID", ENV.fetch("ASC_KEY_ID"))
+    set_secret("ASC_ISSUER_ID", ENV.fetch("ASC_ISSUER_ID"))
+    set_secret("ASC_KEY_P8", File.read(key_path))
+    UI.success("CI can now sign and upload. The certificate's private key exists only in GitHub.")
+  end
+
+  desc "Download the live App Store listing (text and screenshots) into fastlane/"
+  lane :download_listing do
+    require "deliver"
+    require "deliver/setup"
+    connect_api_key
+    options = FastlaneCore::Configuration.create(
+      Deliver::Options.available_options,
+      app_identifier: APP_ID, use_live_version: true, force: true,
+      metadata_path: "fastlane/metadata", screenshots_path: "fastlane/screenshots"
+    )
+    Deliver::Runner.new(options)
+    app = Deliver.cache[:app]
+    version = app.get_live_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
+    Deliver::Setup.new.generate_metadata_files(app, version, File.expand_path("metadata", __dir__), options)
+    Deliver::DownloadScreenshots.run(options, File.expand_path("screenshots", __dir__))
+  end
+
+  # Signs with the distribution certificate from the secrets, builds with the
+  # version from the project and a build number from the commit, and uploads.
+  private_lane :upload_build do |options|
+    key = connect_api_key
+    setup_ci # A temporary keychain that the build uses.
+    Dir.mktmpdir do |dir|
+      cert = File.join(dir, "dist.cer")
+      File.binwrite(cert, Base64.decode64(ENV.fetch("DIST_CERT")))
+      private_key = File.join(dir, "dist.pem")
+      File.write(private_key, ENV.fetch("DIST_CERT_KEY"))
+      [cert, private_key].each do |path|
+        import_certificate(certificate_path: path, keychain_name: "fastlane_tmp_keychain", keychain_password: "")
+      end
+    end
+
+    profiles = TARGETS.to_h do |target, bundle_id|
+      get_provisioning_profile(api_key: key, app_identifier: bundle_id, platform: "ios", output_path: "build")
+      profile = lane_context[SharedValues::SIGH_NAME]
+      update_code_signing_settings(path: PROJECT, targets: [target], use_automatic_signing: false,
+                                   code_sign_identity: "Apple Distribution", profile_name: profile)
+      [bundle_id, profile]
+    end
+
+    build_app(
+      project: PROJECT,
+      scheme: SCHEME,
+      configuration: "Release",
+      export_method: "app-store",
+      export_options: { provisioningProfiles: profiles },
+      xcargs: "CURRENT_PROJECT_VERSION=#{build_number}",
+      output_directory: "build",
+      clean: true
+    )
+    upload_to_testflight(api_key: key, skip_waiting_for_build_processing: !options[:wait])
+  end
+
+  # Sets the App Store Connect API key for the actions that follow.
+  private_lane :connect_api_key do
+    key_id = ENV.fetch("ASC_KEY_ID") { UI.user_error!("Set ASC_KEY_ID") }
+    issuer_id = ENV.fetch("ASC_ISSUER_ID") { UI.user_error!("Set ASC_ISSUER_ID") }
+    if ENV["ASC_KEY_P8"]
+      app_store_connect_api_key(key_id: key_id, issuer_id: issuer_id, key_content: ENV["ASC_KEY_P8"])
+    else
+      app_store_connect_api_key(key_id: key_id, issuer_id: issuer_id,
+                                key_filepath: File.expand_path(ENV.fetch("ASC_KEY_PATH") { UI.user_error!("Set ASC_KEY_PATH") }))
+    end
+  end
+end
+
+# The project's MARKETING_VERSION, which every target must share.
+def marketing_version
+  versions = File.read(File.join(__dir__, "..", PROJECT, "project.pbxproj")).scan(/MARKETING_VERSION = ([^;]+);/).flatten.uniq
+  UI.user_error!("The targets have different versions: #{versions.join(', ')}") unless versions.count == 1
+  versions.first
+end
+
+# Grows with every commit, so each commit on main gets its own build, and a
+# release tag finds the build that main already uploaded.
+def build_number
+  Integer(sh("git rev-list --count HEAD", log: false).strip)
+end
+
+# Passes the value on stdin, so it never shows up in a process list or log.
+def set_secret(name, value)
+  output, status = Open3.capture2e("gh", "secret", "set", name, "--env", ENVIRONMENT, stdin_data: value)
+  UI.user_error!("Couldn't store #{name}: #{output}") unless status.success?
+  UI.message("Stored #{name}")
+end

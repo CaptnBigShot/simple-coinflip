@@ -1,0 +1,3 @@
+• Smoother quick taps: flip as fast as you like, and each result shows without flickering.
+• Updated for the latest iOS, iPadOS and watchOS.
+• Polish and performance improvements.

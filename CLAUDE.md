@@ -28,6 +28,15 @@ xcodebuild test ... -only-testing:"Simply Coinflip Tests/CoinRevealTests"
 
 CI (`.github/workflows/tests.yml`) runs both schemes. It skips changes that only touch docs or scripts, cancels a PR's older runs when a newer push arrives, and stores nothing on success; on failure it keeps the test results as an artifact for 7 days. Keep it that way: no caches or artifacts on successful runs. No linter is configured.
 
+## Releasing
+
+`.github/workflows/deploy.yml` runs fastlane (`fastlane/Fastfile`; `bundle install` first, Ruby from `.ruby-version`). Every push to `main` runs the tests through `tests.yml` and then `fastlane beta`, which uploads to TestFlight. A `vX.Y.Z` tag runs `fastlane release`, which submits that commit's TestFlight build with the listing in `fastlane/metadata` and `fastlane/screenshots`, and releases it on approval. The tag must equal `v` + `MARKETING_VERSION` and be on `main`. The build number is `git rev-list --count HEAD`, which is how a tag finds the build that `main` already uploaded; don't set `CURRENT_PROJECT_VERSION` by hand.
+
+- CI signs manually with an Apple Distribution certificate from the `app-store` environment's secrets. Xcode's automatic signing would need a new development certificate on every fresh runner. `fastlane setup_signing` creates the certificate and stores the secrets.
+- The screenshots in `fastlane/screenshots` are the designed marketing images from App Store Connect. Don't replace them with plain simulator captures. The API can't download the original files, only re-rendered copies, so a release uploads screenshots only when `fastlane/screenshots` changed since the previous release tag. Otherwise App Store Connect carries the originals over to the new version.
+- `fastlane/metadata/review_information` and `trade_representative_contact_information` hold personal contact details and are gitignored: this is a public repo. Without them, a release leaves those fields unchanged in App Store Connect.
+- `ITSAppUsesNonExemptEncryption = NO` is set on both apps so that uploads don't stop at the export-compliance question.
+
 ## Architecture
 
 **One set of sources, two apps.** Every Swift file in `Simply Coinflip/` belongs to both the iOS target and the watch target through target membership in `project.pbxproj`. `Simply Coinflip Watch App/` contains only preview assets. The tests are shared the same way: each file in `Simply Coinflip Tests/` and `Simply Coinflip UITests/` is in both the iOS and the watch test target. Unit tests choose which module to import with `#if os(watchOS)`. When you add a source or test file, add it to both matching targets. Shared code must compile on watchOS, so avoid UIKit.
