@@ -41,6 +41,9 @@ platform :ios do
       UI.user_error!("#{tag} isn't on main. Only release commits that are on main.")
     end
 
+    notes = File.join(__dir__, "metadata", "en-US", "release_notes.txt")
+    UI.user_error!("Write the release notes in #{notes} first") if File.read(notes).strip.empty?
+
     connect_api_key
     build = build_number
     app = Spaceship::ConnectAPI::App.find(APP_ID)
