@@ -57,6 +57,14 @@ platform :ios do
       )
     end
 
+    # App Store Connect copies the last version's screenshots into a new
+    # version, and its API only gives back re-rendered copies of them. So
+    # upload the ones in the repo only when they have changed since the last
+    # release; the first set in the repo came from App Store Connect.
+    previous = sh("git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || true", log: false).strip
+    new_screenshots = !previous.empty? && !system("git", "diff", "--quiet", previous, "HEAD", "--", "fastlane/screenshots")
+    UI.message(new_screenshots ? "Uploading the screenshots, changed since #{previous}" : "Keeping the screenshots in App Store Connect")
+
     upload_to_app_store(
       app_identifier: APP_ID,
       app_version: version,
@@ -64,6 +72,7 @@ platform :ios do
       skip_binary_upload: true,
       metadata_path: "fastlane/metadata",
       screenshots_path: "fastlane/screenshots",
+      skip_screenshots: !new_screenshots,
       overwrite_screenshots: true,
       submit_for_review: true,
       automatic_release: true,
