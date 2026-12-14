@@ -15,9 +15,12 @@ default_platform(:ios)
 
 PROJECT = "Simply Coinflip.xcodeproj"
 SCHEME = "Simply Coinflip"
+# Every target that ships, with its bundle ID. Each gets an App Store
+# provisioning profile, so each bundle ID must be registered as an App ID.
 TARGETS = {
   "Simply Coinflip" => "simplesoftworks.simply-coinflip",
-  "Simply Coinflip Watch App" => "simplesoftworks.simply-coinflip.watchkitapp"
+  "Simply Coinflip Watch App" => "simplesoftworks.simply-coinflip.watchkitapp",
+  "Simply Coinflip Messages" => "simplesoftworks.simply-coinflip.MessagesExtension"
 }
 APP_ID = TARGETS["Simply Coinflip"]
 ENVIRONMENT = "app-store" # The GitHub environment that holds the secrets.
@@ -53,7 +56,10 @@ platform :ios do
     else
       UI.message("Using TestFlight build #{version} (#{build})")
       FastlaneCore::BuildWatcher.wait_for_build_processing_to_be_complete(
-        app_id: app.id, platform: "ios", app_version: version, build_version: build.to_s, poll_interval: 30
+        app_id: app.id, platform: "ios", app_version: version, build_version: build.to_s, poll_interval: 30,
+        # Otherwise it converts the build for the old TestFlight API, which needs
+        # an Apple ID login instead of the API key.
+        return_spaceship_testflight_build: false
       )
     end
 
@@ -135,6 +141,7 @@ platform :ios do
       end
     end
 
+    register_bundle_ids
     profiles = TARGETS.to_h do |target, bundle_id|
       get_provisioning_profile(api_key: key, app_identifier: bundle_id, platform: "ios", output_path: "build")
       profile = lane_context[SharedValues::SIGH_NAME]
@@ -154,6 +161,16 @@ platform :ios do
       clean: true
     )
     upload_to_testflight(api_key: key, skip_waiting_for_build_processing: !options[:wait])
+  end
+
+  # Registers any bundle ID in TARGETS that the developer account doesn't have
+  # yet, such as a newly added extension, so its profile can be made.
+  private_lane :register_bundle_ids do
+    TARGETS.each do |target, bundle_id|
+      next if Spaceship::ConnectAPI::BundleId.find(bundle_id)
+      Spaceship::ConnectAPI::BundleId.create(name: target, platform: "IOS", identifier: bundle_id)
+      UI.important("Registered the App ID #{bundle_id} for #{target}")
+    end
   end
 
   # Sets the App Store Connect API key for the actions that follow.
