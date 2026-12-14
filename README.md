@@ -5,6 +5,10 @@ Your ultimate pocket decision maker! Tap to flip, swipe to reset, and let the co
 
 Get ready to flip your luck! Enjoy the ultimate coin-flipping experience on your iPhone, iPad and Apple Watch. Tap to flip, swipe to reset, and track your luck with session statistics. Simple, sleek, and endlessly entertaining!
 
+| iPhone | Apple Watch |
+| --- | --- |
+| <img src="docs/demo-ios.gif" width="280" alt="Flipping a coin on iPhone"> | <img src="docs/demo-watchos.gif" width="280" alt="Flipping a coin on Apple Watch"> |
+
 Support & Privacy Policy:
 https://captnbigshot.github.io/simple-coinflip/
 
@@ -20,3 +24,5 @@ xcodebuild test -project "Simply Coinflip.xcodeproj" -scheme "Simply Coinflip" \
 ```
 
 GitHub Actions runs both schemes' tests on every push to `main` and on pull requests.
+
+The demo GIFs above come from `scripts/demo.py record ios|watchos <dir>`, which records a headless simulator while UI tests drive the app (needs `ffmpeg`).

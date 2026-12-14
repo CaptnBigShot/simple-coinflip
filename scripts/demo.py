@@ -12,6 +12,9 @@
       recording (every 0.2s, from just before the step), BEFORE above AFTER.
       Use it to check that animations and timing still match.
 
+  scripts/demo.py gif ios|watchos DIR
+      Rebuilds DIR/demo.gif from an existing recording.
+
 Needs Xcode and ffmpeg. To get a BEFORE recording, run `record` against a
 checkout of main (e.g. a `git worktree`) with --repo.
 """
@@ -28,9 +31,9 @@ FONT = "/System/Library/Fonts/SFNS.ttf"
 MONO_FONT = "/System/Library/Fonts/SFNSMono.ttf"
 PLATFORMS = {
     "ios": dict(scheme="Simply Coinflip", destination="iOS Simulator", runtime="iOS",
-                device="iPhone", ui_target="Simply Coinflip UITests", gif_width=320),
+                device="iPhone", ui_target="Simply Coinflip UITests", gif_width=320, caption_scale=22),
     "watchos": dict(scheme="Simply Coinflip Watch App", destination="watchOS Simulator", runtime="watchOS",
-                    device="Apple Watch", ui_target="Simply Coinflip Watch AppUITests", gif_width=240),
+                    device="Apple Watch", ui_target="Simply Coinflip Watch AppUITests", gif_width=280, caption_scale=18),
 }
 # xcodebuild otherwise opens the Simulator app (and steals focus) for UI tests.
 SIM_APP_DEFAULT = ("com.apple.dt.xcodebuild", "IDELaunchSimulatorApplicationForTestSessions")
@@ -112,7 +115,7 @@ def record(args):
         sys.exit(f"The demo test didn't run (no DEMO_EVENT lines); see {out}/test.log")
     with open(os.path.join(out, "events.txt"), "w") as f:
         f.writelines(f"{t}\t{label}\n" for label, t in events)
-    make_gif(video, events, os.path.join(out, "demo.gif"), p["gif_width"])
+    make_gif(video, events, os.path.join(out, "demo.gif"), p)
     print(f"Wrote {out}/demo.gif")
 
 
@@ -126,7 +129,14 @@ def read_events(directory):
     return events
 
 
-def make_gif(video, events, gif, width):
+def gif(args):
+    directory = os.path.abspath(args.dir)
+    make_gif(os.path.join(directory, "demo.mp4"), read_events(directory),
+             os.path.join(directory, "demo.gif"), PLATFORMS[args.platform])
+    print(f"Wrote {directory}/demo.gif")
+
+
+def make_gif(video, events, gif, platform):
     times = dict((label, t) for label, t in events if label in ("start", "end"))
     t0, t1 = times["start"], times["end"]
     steps = [(label, t) for label, t in events if label not in ("start", "end")]
@@ -134,8 +144,8 @@ def make_gif(video, events, gif, width):
     for i, (label, t) in enumerate(steps):
         until = steps[i + 1][1] if i + 1 < len(steps) else t1
         captions.append(f"drawtext=fontfile={FONT}:text='{label}':enable='between(t,{t - t0:.2f},{until - t0:.2f})'"
-                        f":x=(w-tw)/2:y=h-th-24:fontsize=h/40:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=12")
-    filters = ",".join(captions + [f"fps=12,scale={width}:-1:flags=lanczos"])
+                        f":x=(w-tw)/2:y=h-th-h/25:fontsize=w/{platform['caption_scale']}:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=12")
+    filters = ",".join(captions + [f"fps=12,scale={platform['gif_width']}:-1:flags=lanczos"])
     run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.2f}", "-t", f"{t1 - t0:.2f}", "-i", video,
          "-filter_complex", f"[0:v]{filters},split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer",
          gif])
@@ -180,6 +190,10 @@ def main():
     cmp_.add_argument("after")
     cmp_.add_argument("out_dir")
     cmp_.set_defaults(func=compare)
+    gif_ = sub.add_parser("gif")
+    gif_.add_argument("platform", choices=PLATFORMS)
+    gif_.add_argument("dir")
+    gif_.set_defaults(func=gif)
     args = parser.parse_args()
     args.func(args)
 
