@@ -47,7 +47,7 @@ To release:
 
 1. Write the release notes in `fastlane/metadata/en-US/release_notes.txt`, and make any other listing changes, on `main`.
    The App Store needs iMessage screenshots for an app with a Messages extension: add them to the listing before the first release that includes it.
-2. Tag the commit on `main` whose TestFlight build you want to ship, with the version in the project: `git tag v1.1 && git push origin v1.1`.
+2. Tag the commit on `main` whose TestFlight build you want to ship, with the version in the project: `git tag v1.2 && git push origin v1.2`.
 3. Then bump `MARKETING_VERSION` for the next version. TestFlight doesn't accept new builds for a version that has been released.
 
 The signing certificate and App Store Connect API key are secrets of the `app-store` GitHub environment, which only `main` and `v*` tags can use. To set them up again (for example, when the certificate expires after a year), create an App Store Connect API key with the Admin role, then run:
