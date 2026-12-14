@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """Record the app on a simulator and compare recordings frame by frame.
 
-  scripts/demo.py record ios|watchos|messages OUT_DIR [--repo CHECKOUT] [--udid UDID]
+  scripts/demo.py record ios|watchos|messages|pair OUT_DIR [--repo CHECKOUT] [--udid UDID]
       Runs DemoRecordingTests (which taps and swipes through the app) on a
       headless simulator while recording it. Writes demo.mp4, events.txt and
       a captioned demo.gif to OUT_DIR. The Simulator app is kept closed, so
-      nothing takes over your screen. `messages` instead runs
-      MessagesDemoTests, which plays a match in the Simulator's Messages app.
+      nothing takes over your screen. `messages` instead plays a match in
+      the Simulator's Messages app, and `pair` plays one between two people
+      side by side in the app's debug harness, on an iPad.
 
   scripts/demo.py compare BEFORE_DIR AFTER_DIR OUT_DIR
       For each demo step, writes a PNG with a row of frames from each
       recording (every 0.2s, from just before the step), BEFORE above AFTER.
       Use it to check that animations and timing still match.
 
-  scripts/demo.py gif ios|watchos|messages DIR
+  scripts/demo.py gif ios|watchos|messages|pair DIR
       Rebuilds DIR/demo.gif from an existing recording.
 
 Needs Xcode and ffmpeg. To get a BEFORE recording, run `record` against a
@@ -37,6 +38,10 @@ PLATFORMS = {
                      device="iPhone", ui_target="Simply Coinflip UITests", gif_width=320, caption_scale=22,
                      test="MessagesDemoTests/testMessagesDemo", install="Simply Coinflip.app",
                      speedup={"Open Simply Coinflip from the + menu": 3, "Or start a match": 2.5}),
+    "pair": dict(scheme="Simply Coinflip", destination="iOS Simulator", runtime="iOS",
+                 device="iPad Pro 13", ui_target="Simply Coinflip UITests", gif_width=720, caption_scale=30,
+                 crop="1640:1700:212:640",  # the two phones, in iPad Pro 13" pixels
+                 test="MessagesDemoTests/testTwoPeopleDemo", speedup={"You start a match, taking turns": 3}),
     "watchos": dict(scheme="Simply Coinflip Watch App", destination="watchOS Simulator", runtime="watchOS",
                     device="Apple Watch", ui_target="Simply Coinflip Watch AppUITests", gif_width=280, caption_scale=18),
 }
@@ -96,9 +101,16 @@ def record(args):
     restore = suppress_simulator_app()
     try:
         video = os.path.join(out, "demo.mp4")
-        start = time.time()
         recorder = subprocess.Popen(["xcrun", "simctl", "io", udid, "recordVideo", "--codec=h264", "--force", video],
-                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        # Step times count from when the recorder says it has started, so
+        # they match the video's own times.
+        for line in recorder.stdout:
+            if "Recording started" in line:
+                break
+        else:
+            sys.exit("The simulator's screen recorder didn't start")
+        start = time.time()
         time.sleep(2)
         print("Recording…", flush=True)
         env = dict(os.environ, TEST_RUNNER_DEMO_RECORDING="1")
@@ -108,7 +120,7 @@ def record(args):
                                     cwd=repo, env=env, stdout=log, stderr=subprocess.STDOUT)
         time.sleep(1)
         recorder.send_signal(signal.SIGINT)
-        recorder.wait()
+        recorder.communicate()
     finally:
         restore()
     if result.returncode != 0:
@@ -158,7 +170,8 @@ def make_gif(video, events, gif, platform):
         captions.append(f"drawtext=fontfile={FONT}:text='{label}':enable='between(t,{t - t0:.2f},{until - t0:.2f})'"
                         f":x=(w-tw)/2:y=h-th-h/25:fontsize=w/{platform['caption_scale']}:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=12")
         pieces.append((t - t0, until - t0, platform.get("speedup", {}).get(label, 1)))
-    filters = captions + ([retime(pieces)] if any(speed != 1 for *_, speed in pieces) else [])
+    filters = ([f"crop={platform['crop']}"] if "crop" in platform else []) + captions
+    filters += [retime(pieces)] if any(speed != 1 for *_, speed in pieces) else []
     filters.append(f"fps=12,scale={platform['gif_width']}:-1:flags=lanczos")
     run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.2f}", "-t", f"{t1 - t0:.2f}", "-i", video,
          "-filter_complex", f"[0:v]{','.join(filters)},split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer",

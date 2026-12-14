@@ -66,16 +66,71 @@ final class MessagesDemoTests: XCTestCase {
     }
 }
 
+extension MessagesDemoTests {
+    /// Two people in the debug harness, side by side on an iPad, so
+    /// `scripts/demo.py record pair` can show what each sees of the other's
+    /// flips: in the chat, and with the match open. Real Messages can only
+    /// show one conversation at a time.
+    @MainActor
+    func testTwoPeopleDemo() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["DEMO_RECORDING"] == "1",
+                          "Only runs when recording the demo")
+
+        func mark(_ label: String) { print("DEMO_EVENT|\(label)|\(Date().timeIntervalSince1970)") }
+        func pause(_ seconds: TimeInterval) { Thread.sleep(forTimeInterval: seconds) }
+
+        let harness = Harness.launch()
+        let you = harness.phone("You"), alex = harness.phone("Alex")
+        pause(1)
+
+        mark("start")
+        pause(1)
+        mark("You start a match, taking turns")
+        you.compose(title: "What should we eat for dinner?", heads: "Burgers", tails: "Shawarma",
+                    whoFlips: "Take Turns")
+        pause(2)
+
+        mark("Alex taps the bubble and flips first")
+        alex.openLastBubble()
+        pause(1.5)
+        alex.flip()
+        pause(2.5)
+
+        mark("You see the bubble update in the chat")
+        pause(2)
+        you.openLastBubble()
+        pause(2)
+
+        // Turns go Alex, You, Alex: whoever's turn it is flips, and the
+        // other watches it land on their open screen.
+        var turns = [(you, "You flip, and Alex sees it land"), (alex, "Alex flips, and you see it land")]
+        for _ in 0..<2 where !you.root.buttons["MatchRematchButton"].exists {
+            let (phone, caption) = turns.removeFirst()
+            mark(caption)
+            phone.flip()
+            pause(3.5)
+        }
+        pause(2)
+        mark("end")
+    }
+}
+
 /// The Simulator's Messages app, and the steps the demo takes in it.
 @MainActor
 private struct Messages {
     let app = XCUIApplication(bundleIdentifier: "com.apple.MobileSMS")
 
+    /// Opens the Simulator's first test conversation. A tap before the list
+    /// has settled can be lost, so it taps again until the conversation opens.
     func openFirstConversation() {
         app.launch()
-        XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 10))
-        app.cells.firstMatch.tap()
-        XCTAssertTrue(app.buttons["add"].waitForExistence(timeout: 5))
+        let conversation = app.cells.matching(NSPredicate(format: "label CONTAINS '555-1212'")).firstMatch
+        XCTAssertTrue(conversation.waitForExistence(timeout: 10))
+        for _ in 0..<3 where !app.buttons["add"].exists {
+            conversation.tap()
+            _ = app.buttons["add"].waitForExistence(timeout: 3)
+        }
+        XCTAssertTrue(app.buttons["add"].exists)
     }
 
     /// Opens the + menu and scrolls its list of apps to Simply Coinflip.
