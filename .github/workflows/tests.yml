@@ -20,25 +20,14 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # One job for both platforms: each scheme builds both apps, so the second
+  # test run reuses the first one's build, and only one macOS runner is
+  # needed (they can be slow to get).
   test:
-    name: ${{ matrix.name }}
+    name: Tests
     runs-on: macos-15
-    # A healthy run takes about 6 minutes; the default limit is 6 hours.
+    # A healthy run takes about 10 minutes; the default limit is 6 hours.
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: iOS
-            scheme: Simply Coinflip
-            platform: iOS Simulator
-            runtime: iOS
-            device: iPhone
-          - name: watchOS
-            scheme: Simply Coinflip Watch App
-            platform: watchOS Simulator
-            runtime: watchOS
-            device: Apple Watch
     steps:
       - uses: actions/checkout@v4
 
@@ -46,35 +35,48 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      - name: Pick a simulator
+      - name: Pick simulators
         id: sim
         run: |
-          udid=$(xcrun simctl list devices available --json | jq -r \
-            --arg runtime "${{ matrix.runtime }}" --arg device "${{ matrix.device }}" '
-            [.devices | to_entries | sort_by(.key)[]
-              | select(.key | contains("SimRuntime." + $runtime + "-"))
-              | .value[] | select(.name | startswith($device))]
-            | last | .udid')
-          echo "Using simulator $udid"
-          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+          pick() {
+            xcrun simctl list devices available --json | jq -r --arg runtime "$1" --arg device "$2" '
+              [.devices | to_entries | sort_by(.key)[]
+                | select(.key | contains("SimRuntime." + $runtime + "-"))
+                | .value[] | select(.name | startswith($device))]
+              | last | .udid'
+          }
+          echo "ios=$(pick iOS iPhone)" >> "$GITHUB_OUTPUT"
+          echo "watchos=$(pick watchOS "Apple Watch")" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
 
       # Parallel testing clones the simulator, and the watch UI test runner
       # fails to launch on the clones, so run tests serially.
-      - name: Test
+      - name: Test iOS
         run: |
           xcodebuild test \
             -project "Simply Coinflip.xcodeproj" \
-            -scheme "${{ matrix.scheme }}" \
-            -destination "platform=${{ matrix.platform }},id=${{ steps.sim.outputs.udid }}" \
+            -scheme "Simply Coinflip" \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.ios }}" \
             -parallel-testing-enabled NO \
-            -resultBundlePath TestResults.xcresult
+            -resultBundlePath TestResults-iOS.xcresult
+
+      - name: Test watchOS
+        # Run even if the iOS tests failed, so both results are reported.
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild test \
+            -project "Simply Coinflip.xcodeproj" \
+            -scheme "Simply Coinflip Watch App" \
+            -destination "platform=watchOS Simulator,id=${{ steps.sim.outputs.watchos }}" \
+            -parallel-testing-enabled NO \
+            -resultBundlePath TestResults-watchOS.xcresult
 
       # Only failed runs keep anything, and only for a week.
       - name: Upload test results
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: TestResults-${{ matrix.name }}
-          path: TestResults.xcresult
+          name: TestResults
+          path: TestResults-*.xcresult
           retention-days: 7
           if-no-files-found: ignore
