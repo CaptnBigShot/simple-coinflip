@@ -27,8 +27,9 @@ jobs:
   deploy:
     name: ${{ github.ref_type == 'tag' && 'App Store' || 'TestFlight' }}
     needs: test
-    # Runs after the tests pass, or without them for a tag.
-    if: ${{ !failure() && !cancelled() }}
+    # Runs only after the tests pass, or without them for a tag. A cancelled
+    # test job must stop it too.
+    if: ${{ !cancelled() && (needs.test.result == 'success' || (github.ref_type == 'tag' && needs.test.result == 'skipped')) }}
     # Apple Silicon by default. When those runners are short (jobs sit at
     # "Waiting for a runner"), set the repository variable MACOS_RUNNER to
     # another label, e.g. macos-15-intel.

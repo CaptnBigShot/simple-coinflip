@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Simply Coinflip is a SwiftUI coin-flip app for iPhone/iPad (iOS 17.4+) with a companion Apple Watch app (watchOS 10.4+) and a Messages extension for flipping together in iMessage chats. It has no third-party dependencies and uses Swift 6 language mode. The GitHub repo is named `simple-coinflip`; keep that name, even though the app is "Simply Coinflip". The support and privacy page is served by GitHub Pages from the `support-page` branch, which is a separate branch from the app code.
+Simply Coinflip is a SwiftUI coin-flip app for iPhone/iPad (iOS 17.4+) with a companion Apple Watch app (watchOS 10.4+). It has no third-party dependencies and uses Swift 6 language mode. The GitHub repo is named `simple-coinflip`; keep that name, even though the app is "Simply Coinflip". The support and privacy page is served by GitHub Pages from the `support-page` branch, which is a separate branch from the app code.
 
 ## Build & test
 
@@ -36,12 +36,10 @@ CI (`.github/workflows/tests.yml`) runs both schemes. It skips changes that only
 - The screenshots in `fastlane/screenshots` are the designed marketing images from App Store Connect. Don't replace them with plain simulator captures. The API can't download the original files, only re-rendered copies, so a release uploads screenshots only when `fastlane/screenshots` changed since the previous release tag. Otherwise App Store Connect carries the originals over to the new version.
 - `fastlane/metadata/review_information` and `trade_representative_contact_information` hold personal contact details and are gitignored: this is a public repo. Without them, a release leaves those fields unchanged in App Store Connect.
 - `ITSAppUsesNonExemptEncryption = NO` is set on both apps so that uploads don't stop at the export-compliance question.
-- Every shipping target is listed in `TARGETS` in the Fastfile, with its bundle ID. CI registers a missing App ID before it fetches the profiles, so a new extension needs only that entry.
-- An app with a Messages extension needs iMessage screenshots in the listing. Like the others, they are designed images, not simulator captures.
 
 ## Architecture
 
-**One set of sources, two apps.** Every Swift file in `Simply Coinflip/` belongs to both the iOS target and the watch target through target membership in `project.pbxproj`, except `Views/Match/`, which uses iOS-only controls and belongs to the iOS app and the Messages extension. `Simply Coinflip Watch App/` contains only preview assets. The tests are shared the same way: each file in `Simply Coinflip Tests/` and `Simply Coinflip UITests/` is in both the iOS and the watch test target. Unit tests choose which module to import with `#if os(watchOS)`. When you add a source or test file, add it to both matching targets. Shared code must compile on watchOS, so avoid UIKit.
+**One set of sources, two apps.** Every Swift file in `Simply Coinflip/` belongs to both the iOS target and the watch target through target membership in `project.pbxproj`. `Simply Coinflip Watch App/` contains only preview assets. The tests are shared the same way: each file in `Simply Coinflip Tests/` and `Simply Coinflip UITests/` is in both the iOS and the watch test target. Unit tests choose which module to import with `#if os(watchOS)`. When you add a source or test file, add it to both matching targets. Shared code must compile on watchOS, so avoid UIKit.
 
 **State.** `CoinflipHome` owns all of it in `@State`:
 - `CoinflipSession`: the last result and the heads/tails tally.
@@ -55,21 +53,13 @@ Both are plain structs, and child views get plain values. Don't make them `@Obse
 - If the coin is already in the air, the new result appears at once, so rapid taps are never held up.
 - Every flip carries an ID. `CoinReveal.land(_:)` ignores IDs that a later tap or reset has superseded, so a stale timer can't hide a newer result. `CoinRevealTests` covers this.
 
-**Messages extension.** The `Simply Coinflip Messages` target is embedded in the iOS app. Its folder holds only what needs the Messages framework: `MessagesViewController` and `MatchMessage`. Everything else it shares with the app:
-- `Models/CoinflipMatch*.swift` (iOS, watch and extension): a best-of-N match with a question, side names, who flips and calls. `CoinflipMatch+Link` writes the whole match into the message URL's fragment, so the message carries it and nothing is stored or hosted. It reads URLs from other devices, so it validates them strictly; `CoinflipMatchLinkTests` covers this.
-- `Views/Match/` (iOS app and extension): the screens. `MessagesViewController` works out a `MessagesScreen` value and passes it to `MessagesRoot`, with `MatchActions` closures for sending. The same rule as above applies: plain values, no `@Observable`.
-- Every flip is sent with `MSConversation.send(_:)` in the same tap that flips, so nobody can re-flip before others see it. A failed send offers to resend the same match, never a new flip. Each flip of a match goes in the match's `MSSession`, so the chat shows one bubble per match.
-- The extension can't learn anyone's name, so the screens and captions never name people except "You".
-- In the drawer, only one quick flip is in the air at a time, unlike the app's rapid taps, because each flip is a message.
-- UI tests can't drive Messages. In Debug, the app launched with `-MatchHarness` shows `MatchHarness`, a stand-in for Messages; `MatchUITests` drive that. The bubble's picture (`MatchCard`) shows in the harness's top bar.
-
 **Swipe.** A swipe in any direction resets the session. The `DragGesture` must stay after `.background` in `CoinflipHome`; if it comes first, watchOS doesn't recognise the swipe. The minimum swipe distance is set per device in `CoinflipLayout`.
 
 **Layout.** `CoinflipLayout` holds the size-dependent values. On iOS it picks `.compact` or `.regular` from `horizontalSizeClass`, and on watchOS it uses `.watch`. iPhone is portrait-only; iPad keeps every orientation, because iPad multitasking requires it. Colours and SF Symbols for each result live in `CoinflipResult+Appearance.swift`: heads = `brain.head.profile`, tails = `cat`.
 
 ## Checking animations
 
-Unit and UI tests can't see animation frames, so they can't catch a change like the result showing up too early. Check any change to `Views/Coinflip/` or to flip, reveal or reset behaviour against `main`:
+Unit and UI tests can't see animation frames, so they can't catch a change like the result showing up too early. Check any change to `Views/` or to flip, reveal or reset behaviour against `main`:
 
 ```sh
 git worktree add /tmp/coinflip-main main
@@ -83,5 +73,5 @@ Repeat with `watchos`, then look at every sheet in `/tmp/demo/compare`. Each one
 ## Tests
 
 - Unit tests use Swift Testing; UI tests use XCTest.
-- UI tests find elements by `accessibilityIdentifier`: `CoinflipResult`, `CoinflipResultIcon`, `TotalHeadsCount(Icon)`, `TotalTailsCount(Icon)`. The match screens' identifiers (`QuickFlipCoin`, `MatchFlipButton`, `ComposerSend`, and so on) are listed in `MatchUITests`. They also check the exact result text, "It's Heads!" / "It's Tails!". Keep both when editing views. `CoinflipResultIcon` must stay a `Text(Image(...))` so that it is exposed as a static text.
+- UI tests find elements by `accessibilityIdentifier`: `CoinflipResult`, `CoinflipResultIcon`, `TotalHeadsCount(Icon)`, `TotalTailsCount(Icon)`. They also check the exact result text, "It's Heads!" / "It's Tails!". Keep both when editing views. `CoinflipResultIcon` must stay a `Text(Image(...))` so that it is exposed as a static text.
 - XCUITest waits for the app to go idle between taps, so it can't reliably exercise reveal timing. Test that in `CoinRevealTests`.
