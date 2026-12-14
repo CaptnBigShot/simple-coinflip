@@ -43,6 +43,14 @@ platform :ios do
 
     notes = File.join(__dir__, "metadata", "en-US", "release_notes.txt")
     UI.user_error!("Write the release notes in #{notes} first") if File.read(notes).strip.empty?
+    # App Review's contact for this version. It's personal, and this repo is
+    # public, so it comes from the app-store environment's secrets.
+    review_contact = {
+      first_name: ENV["REVIEW_FIRST_NAME"], last_name: ENV["REVIEW_LAST_NAME"],
+      email_address: ENV["REVIEW_EMAIL"], phone_number: ENV["REVIEW_PHONE"]
+    }
+    missing = review_contact.select { |_, value| value.to_s.strip.empty? }.keys
+    UI.user_error!("Set the App Review contact secrets; missing: #{missing.join(', ')}") unless missing.empty?
 
     connect_api_key
     build = build_number
@@ -75,6 +83,8 @@ platform :ios do
       skip_binary_upload: true,
       metadata_path: "fastlane/metadata",
       screenshots_path: "fastlane/screenshots",
+      app_rating_config_path: "fastlane/age_rating.json",
+      app_review_information: review_contact,
       skip_screenshots: !new_screenshots,
       overwrite_screenshots: true,
       submit_for_review: true,

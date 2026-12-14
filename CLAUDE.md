@@ -35,6 +35,7 @@ CI (`.github/workflows/tests.yml`) runs both schemes. It skips changes that only
 - CI signs manually with an Apple Distribution certificate from the `app-store` environment's secrets. Xcode's automatic signing would need a new development certificate on every fresh runner. `fastlane setup_signing` creates the certificate and stores the secrets.
 - The screenshots in `fastlane/screenshots` are the designed marketing images from App Store Connect. Don't replace them with plain simulator captures. The API can't download the original files, only re-rendered copies, so a release uploads screenshots only when `fastlane/screenshots` changed since the previous release tag. Otherwise App Store Connect carries the originals over to the new version.
 - `fastlane/metadata/review_information` and `trade_representative_contact_information` hold personal contact details and are gitignored: this is a public repo. Without them, a release leaves those fields unchanged in App Store Connect.
+- A release also sets the age rating from `fastlane/age_rating.json`, and App Review's contact details from the `REVIEW_FIRST_NAME`, `REVIEW_LAST_NAME`, `REVIEW_EMAIL` and `REVIEW_PHONE` secrets (the phone number starts with `+` and the country code). App Store Connect won't take a submission without them.
 - `ITSAppUsesNonExemptEncryption = NO` is set on both apps so that uploads don't stop at the export-compliance question.
 
 ## Architecture
