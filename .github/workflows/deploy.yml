@@ -1,0 +1,61 @@
+name: Deploy
+
+# Every push to main goes to TestFlight. A vX.Y.Z tag on main submits that
+# build for App Review, with the listing in fastlane/, and it goes live once
+# Apple approves it.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    # Not checked for tags. A listing change goes out with the next release.
+    paths-ignore: ["**.md", "docs/**", "scripts/**", "fastlane/metadata/**", "fastlane/screenshots/**", ".gitignore"]
+
+permissions:
+  contents: read
+
+# One upload at a time, and never cancel one halfway.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  test:
+    # A release tag's commit was already tested when it reached main.
+    if: github.ref_type == 'branch'
+    uses: ./.github/workflows/tests.yml
+
+  deploy:
+    name: ${{ github.ref_type == 'tag' && 'App Store' || 'TestFlight' }}
+    needs: test
+    # Runs after the tests pass, or without them for a tag.
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    # The secrets live in this environment, which only main and v* tags can use.
+    environment: app-store
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The build number is the commit count, and a release checks that
+          # its tag is on main, so fetch the whole history.
+          fetch-depth: 0
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      # Installs the Ruby in .ruby-version and the gems in Gemfile.lock. No
+      # cache: deploys are rare, so it would mostly sit unused.
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: false
+      - run: bundle install
+
+      - name: ${{ github.ref_type == 'tag' && 'Submit for App Review' || 'Upload to TestFlight' }}
+        run: bundle exec fastlane ${{ github.ref_type == 'tag' && 'release' || 'beta' }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          DIST_CERT: ${{ secrets.DIST_CERT }}
+          DIST_CERT_KEY: ${{ secrets.DIST_CERT_KEY }}

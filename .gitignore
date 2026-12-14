@@ -72,14 +72,13 @@ Dependencies/
 
 # fastlane
 #
-# It is recommended to not store the screenshots in the git repo.
-# Instead, use fastlane to re-generate the screenshots whenever they are needed.
-# For more information about the recommended setup visit:
-# https://docs.fastlane.tools/best-practices/source-control/#source-control
+# The App Store screenshots are committed (fastlane/screenshots).
+# Contact details from App Store Connect: personal, and this repo is public.
+fastlane/metadata/review_information/
+fastlane/metadata/trade_representative_contact_information/
 
 fastlane/report.xml
 fastlane/Preview.html
-fastlane/screenshots/**/*.png
 fastlane/test_output
 
 # Code Injection
@@ -91,3 +90,16 @@ iOSInjectionProject/
 
 # macOS
 .DS_Store
+
+# Bundler installs fastlane here
+vendor/bundle/
+.bundle/
+
+# Signing material must never be committed
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+
+# Python
+__pycache__/

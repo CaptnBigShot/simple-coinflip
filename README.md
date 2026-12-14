@@ -23,6 +23,27 @@ xcodebuild test -project "Simply Coinflip.xcodeproj" -scheme "Simply Coinflip" \
   -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO
 ```
 
-GitHub Actions runs both schemes' tests on every push to `main` and on pull requests.
+GitHub Actions runs both schemes' tests on pull requests and before every upload.
 
 The demo GIFs above come from `scripts/demo.py record ios|watchos <dir>`, which records a headless simulator while UI tests drive the app (needs `ffmpeg`).
+
+## Releasing
+
+Releases are automated with [fastlane](https://fastlane.tools) and GitHub Actions (`.github/workflows/deploy.yml`):
+
+- **Every push to `main`** is tested, then built and uploaded to TestFlight. The version comes from `MARKETING_VERSION` in the project, and the build number is the commit count.
+- **A `vX.Y.Z` tag on `main`** submits that commit's TestFlight build for App Review, along with the App Store listing in `fastlane/metadata` and `fastlane/screenshots`. It's released as soon as Apple approves it.
+
+To release:
+
+1. Write the release notes in `fastlane/metadata/en-US/release_notes.txt`, and make any other listing changes, on `main`.
+2. Tag the commit on `main` whose TestFlight build you want to ship, with the version in the project: `git tag v1.1 && git push origin v1.1`.
+3. Then bump `MARKETING_VERSION` for the next version. TestFlight doesn't accept new builds for a version that has been released.
+
+The signing certificate and App Store Connect API key are secrets of the `app-store` GitHub environment, which only `main` and `v*` tags can use. To set them up again (for example, when the certificate expires after a year), create an App Store Connect API key with the Admin role, then run:
+
+```sh
+ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=~/Downloads/AuthKey_….p8 bundle exec fastlane setup_signing
+```
+
+`bundle exec fastlane download_listing` (same variables) copies the live listing from App Store Connect into `fastlane/`, if it was changed there.
