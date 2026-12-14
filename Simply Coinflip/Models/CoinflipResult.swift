@@ -1,11 +1,9 @@
-import Foundation
+/// The side a flipped coin lands on.
+enum CoinflipResult: CaseIterable, Sendable {
+    case heads
+    case tails
 
-public enum CoinflipResult: String {
-    case Unflipped = "Unflipped"
-    case Heads = "Heads"
-    case Tails = "Tails"
-    
-    var description : String {
-        return rawValue
+    static func random() -> CoinflipResult {
+        Bool.random() ? .heads : .tails
     }
 }

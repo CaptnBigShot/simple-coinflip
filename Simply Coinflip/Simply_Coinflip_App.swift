@@ -1,10 +1,10 @@
 import SwiftUI
 
 @main
-struct Simply_Coinflip_App: App {
+struct SimplyCoinflipApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            CoinflipHome()
         }
     }
 }

@@ -1,48 +1,48 @@
 import SwiftUI
 
+/// The glowing coin. While it's in the air it swells and fades to the idle
+/// gradient; once revealed it takes on the result's colour and symbol.
 struct CoinflipCoin: View {
-    var coin: Coin
-    var isShowingText = true
-    var deviceType = currentDeviceType()
-    var isSideways = isPhoneSideways()
-    
-    var flipAnimation: Animation {
-        Animation.easeInOut(duration: 1)
-    }
-    
+    let result: CoinflipResult?
+    let isRevealed: Bool
+    let layout: CoinflipLayout
+
     var body: some View {
-        let font = (deviceType == "Apple Watch" ? Font.largeTitle : Font.system(size: 70))
-        
-        ZStack() {
+        ZStack {
             Circle()
-                .fill(AnyShapeStyle(coin.getCoinColor(isShowingText: isShowingText)))
-                .stroke(Color.white, lineWidth: 2)
-                .scaleEffect(isShowingText ? 1 : 2.8)
-                .animation(
-                    flipAnimation,
-                    value: coin.wasFlipped()
-                )
-                .blur(radius: (1) * 20)
-                .padding(.top, isSideways ? 20 : -20)
+                .fill(AnyShapeStyle(gradient))
+                .stroke(.white, lineWidth: 2)
+                .scaleEffect(isRevealed ? 1 : 2.8)
+                // Fades the colour in on the first flip and back out on reset.
+                .animation(.easeInOut(duration: 1), value: result == nil)
+                .blur(radius: 20)
+                .padding(.top, layout.coinTopPadding)
                 .padding(.horizontal, 20)
-            
-            if (isShowingText) {
-                Text(Image(systemName: coin.getCoinImage(isShowingText: isShowingText)))
-                    .opacity(1)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-                    .padding(.top, isSideways ? 20 : -20)
+
+            if isRevealed {
+                Text(Image(systemName: result?.symbolName ?? CoinflipResult.idleSymbolName))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.top, layout.coinTopPadding)
+                    .accessibilityLabel(result?.title ?? "Coin")
                     .accessibilityIdentifier("CoinflipResultIcon")
             }
-        }.font(font)
-            .frame(maxWidth: 500)
+        }
+        .font(layout.symbolFont)
+        .frame(maxWidth: 500)
+    }
+
+    private var gradient: LinearGradient {
+        guard isRevealed, let result else { return CoinflipResult.idleGradient }
+        return result.gradient
     }
 }
 
+#Preview("Heads") {
+    CoinflipCoin(result: .heads, isRevealed: true, layout: .compact)
+        .background(.black)
+}
 
-
-#Preview {
-    var coin = Coin()
-    let isShowingText = true
-    
-    return CoinflipCoin(coin: coin, isShowingText: isShowingText)
+#Preview("In the air") {
+    CoinflipCoin(result: .tails, isRevealed: false, layout: .compact)
+        .background(.black)
 }
