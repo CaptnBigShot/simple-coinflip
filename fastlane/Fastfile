@@ -8,7 +8,6 @@
 
 require "base64"
 require "open3"
-require "securerandom"
 
 opt_out_usage # No analytics to fastlane.
 skip_docs     # Don't write fastlane/README.md.
@@ -78,24 +77,17 @@ platform :ios do
     key_path = File.expand_path(ENV["ASC_KEY_PATH"])
     sh("gh", "auth", "status", log: false)
     connect_api_key
-    Dir.mktmpdir do |dir|
-      # A throwaway keychain, so nothing is added to your own.
-      keychain = File.join(dir, "ci.keychain-db")
-      password = SecureRandom.hex(16)
-      create_keychain(path: keychain, password: password, unlock: true, timeout: 0, add_to_search_list: false)
-      begin
-        get_certificates(development: false, force: true, output_path: dir,
-                         keychain_path: keychain, keychain_password: password)
-        id = lane_context[SharedValues::CERT_CERTIFICATE_ID]
-        set_secret("DIST_CERT", Base64.strict_encode64(File.binread(File.join(dir, "#{id}.cer"))))
-        set_secret("DIST_CERT_KEY", File.read(File.join(dir, "#{id}.p12"))) # A PEM private key, despite the name.
-        set_secret("ASC_KEY_ID", ENV.fetch("ASC_KEY_ID"))
-        set_secret("ASC_ISSUER_ID", ENV.fetch("ASC_ISSUER_ID"))
-        set_secret("ASC_KEY_P8", File.read(key_path))
-      ensure
-        delete_keychain(keychain_path: keychain)
-      end
-    end
+    # The private key is made here and goes only to GitHub: nothing is written
+    # to disk or to a keychain.
+    type = Spaceship::ConnectAPI::Certificate::CertificateType::DISTRIBUTION
+    csr, private_key = Spaceship::ConnectAPI::Certificate.create_certificate_signing_request(certificate_type: type)
+    certificate = Spaceship::ConnectAPI::Certificate.create(certificate_type: type, csr_content: csr.to_pem)
+    UI.message("Created distribution certificate #{certificate.id}, valid until #{certificate.expiration_date}")
+    set_secret("DIST_CERT", certificate.certificate_content) # Base64 DER.
+    set_secret("DIST_CERT_KEY", private_key.to_pem)
+    set_secret("ASC_KEY_ID", ENV.fetch("ASC_KEY_ID"))
+    set_secret("ASC_ISSUER_ID", ENV.fetch("ASC_ISSUER_ID"))
+    set_secret("ASC_KEY_P8", File.read(key_path))
     UI.success("CI can now sign and upload. The certificate's private key exists only in GitHub.")
   end
 
