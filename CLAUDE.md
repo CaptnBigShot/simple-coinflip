@@ -26,7 +26,7 @@ xcodebuild test ... -only-testing:"Simply Coinflip UITests/CoinflipUITests/testT
 xcodebuild test ... -only-testing:"Simply Coinflip Tests/CoinRevealTests"
 ```
 
-CI (`.github/workflows/tests.yml`) runs both schemes. No linter is configured.
+CI (`.github/workflows/tests.yml`) runs both schemes. It skips changes that only touch docs or scripts, cancels a PR's older runs when a newer push arrives, and stores nothing on success; on failure it keeps the test results as an artifact for 7 days. Keep it that way: no caches or artifacts on successful runs. No linter is configured.
 
 ## Architecture
 

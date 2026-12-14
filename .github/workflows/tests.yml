@@ -1,14 +1,30 @@
 name: Tests
 
+# Docs- and script-only changes don't affect the app, so they skip CI.
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**", "scripts/**", ".gitignore"]
   pull_request:
+    paths-ignore: ["**.md", "docs/**", "scripts/**", ".gitignore"]
+  workflow_dispatch:
+
+# Read-only: the workflow only checks out code and runs tests.
+permissions:
+  contents: read
+
+# A newer push to the same PR makes the running one pointless, so cancel it.
+# Runs on main are left to finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
     name: ${{ matrix.name }}
     runs-on: macos-15
+    # A healthy run takes about 6 minutes; the default limit is 6 hours.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -50,4 +66,15 @@ jobs:
             -project "Simply Coinflip.xcodeproj" \
             -scheme "${{ matrix.scheme }}" \
             -destination "platform=${{ matrix.platform }},id=${{ steps.sim.outputs.udid }}" \
-            -parallel-testing-enabled NO
+            -parallel-testing-enabled NO \
+            -resultBundlePath TestResults.xcresult
+
+      # Only failed runs keep anything, and only for a week.
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestResults-${{ matrix.name }}
+          path: TestResults.xcresult
+          retention-days: 7
+          if-no-files-found: ignore
