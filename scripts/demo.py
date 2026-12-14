@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """Record the app on a simulator and compare recordings frame by frame.
 
-  scripts/demo.py record ios|watchos OUT_DIR [--repo CHECKOUT] [--udid UDID]
+  scripts/demo.py record ios|watchos|messages OUT_DIR [--repo CHECKOUT] [--udid UDID]
       Runs DemoRecordingTests (which taps and swipes through the app) on a
       headless simulator while recording it. Writes demo.mp4, events.txt and
       a captioned demo.gif to OUT_DIR. The Simulator app is kept closed, so
-      nothing takes over your screen.
+      nothing takes over your screen. `messages` instead runs
+      MessagesDemoTests, which plays a match in the Simulator's Messages app.
 
   scripts/demo.py compare BEFORE_DIR AFTER_DIR OUT_DIR
       For each demo step, writes a PNG with a row of frames from each
       recording (every 0.2s, from just before the step), BEFORE above AFTER.
       Use it to check that animations and timing still match.
 
-  scripts/demo.py gif ios|watchos DIR
+  scripts/demo.py gif ios|watchos|messages DIR
       Rebuilds DIR/demo.gif from an existing recording.
 
 Needs Xcode and ffmpeg. To get a BEFORE recording, run `record` against a
@@ -32,6 +33,10 @@ MONO_FONT = "/System/Library/Fonts/SFNSMono.ttf"
 PLATFORMS = {
     "ios": dict(scheme="Simply Coinflip", destination="iOS Simulator", runtime="iOS",
                 device="iPhone", ui_target="Simply Coinflip UITests", gif_width=320, caption_scale=22),
+    "messages": dict(scheme="Simply Coinflip", destination="iOS Simulator", runtime="iOS",
+                     device="iPhone", ui_target="Simply Coinflip UITests", gif_width=320, caption_scale=22,
+                     test="MessagesDemoTests/testMessagesDemo", install="Simply Coinflip.app",
+                     speedup={"Open Simply Coinflip from the + menu": 3, "Or start a match": 2.5}),
     "watchos": dict(scheme="Simply Coinflip Watch App", destination="watchOS Simulator", runtime="watchOS",
                     device="Apple Watch", ui_target="Simply Coinflip Watch AppUITests", gif_width=280, caption_scale=18),
 }
@@ -82,6 +87,11 @@ def record(args):
     print(f"Building {p['scheme']} for {udid}…", flush=True)
     with open(os.path.join(out, "build.log"), "w") as log:
         run(xcodebuild + ["build-for-testing"], cwd=repo, stdout=log, stderr=subprocess.STDOUT)
+    if "install" in p:
+        # The test only drives Messages, so xcodebuild doesn't install the app
+        # (and its extension) by itself.
+        run(["xcrun", "simctl", "install", udid,
+             os.path.join(derived, "Build", "Products", "Debug-iphonesimulator", p["install"])])
 
     restore = suppress_simulator_app()
     try:
@@ -94,7 +104,7 @@ def record(args):
         env = dict(os.environ, TEST_RUNNER_DEMO_RECORDING="1")
         with open(os.path.join(out, "test.log"), "w") as log:
             result = subprocess.run(xcodebuild + ["-parallel-testing-enabled", "NO", "test-without-building",
-                                                  f"-only-testing:{p['ui_target']}/DemoRecordingTests/testDemoRecording"],
+                                                  f"-only-testing:{p['ui_target']}/{p.get('test', 'DemoRecordingTests/testDemoRecording')}"],
                                     cwd=repo, env=env, stdout=log, stderr=subprocess.STDOUT)
         time.sleep(1)
         recorder.send_signal(signal.SIGINT)
@@ -137,18 +147,37 @@ def gif(args):
 
 
 def make_gif(video, events, gif, platform):
+    """Captions each step until the next one. Steps in the platform's
+    `speedup` play faster, so slow typing or loading doesn't drag on."""
     times = dict((label, t) for label, t in events if label in ("start", "end"))
     t0, t1 = times["start"], times["end"]
     steps = [(label, t) for label, t in events if label not in ("start", "end")]
-    captions = []
+    captions, pieces = [], [(0, steps[0][1] - t0, 1)]
     for i, (label, t) in enumerate(steps):
         until = steps[i + 1][1] if i + 1 < len(steps) else t1
         captions.append(f"drawtext=fontfile={FONT}:text='{label}':enable='between(t,{t - t0:.2f},{until - t0:.2f})'"
                         f":x=(w-tw)/2:y=h-th-h/25:fontsize=w/{platform['caption_scale']}:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=12")
-    filters = ",".join(captions + [f"fps=12,scale={platform['gif_width']}:-1:flags=lanczos"])
+        pieces.append((t - t0, until - t0, platform.get("speedup", {}).get(label, 1)))
+    filters = captions + ([retime(pieces)] if any(speed != 1 for *_, speed in pieces) else [])
+    filters.append(f"fps=12,scale={platform['gif_width']}:-1:flags=lanczos")
     run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.2f}", "-t", f"{t1 - t0:.2f}", "-i", video,
-         "-filter_complex", f"[0:v]{filters},split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer",
+         "-filter_complex", f"[0:v]{','.join(filters)},split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer",
          gif])
+
+
+def retime(pieces):
+    """A setpts filter that plays each (start, end, speed) piece of the input
+    at its speed. Simulator recordings only have a frame when the screen
+    changes, so this keeps the input's timeline rather than cutting it up."""
+    at, mapped = 0.0, []
+    for start, end, speed in pieces:
+        mapped.append((start, end, speed, at))
+        at += (end - start) / speed
+    expr = None
+    for start, end, speed, at in reversed(mapped):
+        here = f"{at:.3f}+(T-{start:.3f})/{speed}"
+        expr = here if expr is None else f"if(lt(T,{end:.3f}),{here},{expr})"
+    return f"setpts='({expr})/TB'"
 
 
 def compare(args):
