@@ -30,10 +30,8 @@ jobs:
     # Runs only after the tests pass, or without them for a tag. A cancelled
     # test job must stop it too.
     if: ${{ !cancelled() && (needs.test.result == 'success' || (github.ref_type == 'tag' && needs.test.result == 'skipped')) }}
-    # Apple Silicon by default. When those runners are short (jobs sit at
-    # "Waiting for a runner"), set the repository variable MACOS_RUNNER to
-    # another label, e.g. macos-15-intel.
-    runs-on: ${{ vars.MACOS_RUNNER || 'macos-15' }}
+    # The same runner as the tests: see tests.yml.
+    runs-on: ${{ vars.MACOS_RUNNER || 'xcode-27' }}
     timeout-minutes: 60
     # The secrets live in this environment, which only main and v* tags can use.
     environment: app-store

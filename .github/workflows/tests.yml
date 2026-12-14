@@ -8,6 +8,11 @@ on:
     paths-ignore: ["**.md", "docs/**", "scripts/**", "fastlane/metadata/**", "fastlane/screenshots/**", ".gitignore"]
   workflow_call:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner label to test on (default the MACOS_RUNNER variable, else xcode-27)
+        required: false
+        type: string
 
 # Read-only: the workflow only checks out code and runs tests.
 permissions:
@@ -25,10 +30,10 @@ jobs:
   # needed (they can be slow to get).
   test:
     name: Tests
-    # Apple Silicon by default. When those runners are short (jobs sit at
-    # "Waiting for a runner"), set the repository variable MACOS_RUNNER to
-    # another label, e.g. macos-15-intel.
-    runs-on: ${{ vars.MACOS_RUNNER || 'macos-15' }}
+    # GitHub's Xcode 27 image (Apple Silicon): from April 2027 the App Store
+    # takes only builds made with Xcode 27 or later. The repository variable
+    # MACOS_RUNNER, or the runner input of a manual run, picks another label.
+    runs-on: ${{ inputs.runner || vars.MACOS_RUNNER || 'xcode-27' }}
     # A healthy run takes about 10 minutes; the default limit is 6 hours.
     timeout-minutes: 30
     steps:
