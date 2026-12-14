@@ -57,9 +57,16 @@ struct MatchView: View {
             // After a send, Messages hands back the match just flipped here:
             // that one is revealed when the coin lands, not now.
             guard newMatch != current else { return }
-            current = newMatch
-            revealed = newMatch
+            // Someone else's flip plays the coin here too, before its result.
+            let isNextFlip = reveal.isRevealed && newMatch.rounds.count > current.rounds.count
             call = nil
+            if isNextFlip {
+                playFlip { current = newMatch }
+            } else {
+                current = newMatch
+                // Mid-flip, the landing shows it.
+                if reveal.isRevealed { revealed = newMatch }
+            }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: landed)
     }
@@ -217,23 +224,31 @@ struct MatchView: View {
 
     private func flip() {
         guard reveal.isRevealed, !isSending, current.canFlip(as: myIndex), !current.callsIt || call != nil else { return }
+        var next = current
+        next.flip(as: myIndex, call: call)
+        call = nil
+        playFlip { current = next }
+        send(next, .update)
+    }
+
+    /// Puts the coin in the air, applies `record`, then shows the result once
+    /// the coin lands.
+    private func playFlip(_ record: () -> Void) {
         // Start the animation before recording the result, so the new result
         // isn't drawn before the coin goes up.
         let flipID = withAnimation(.default) { reveal.flip() }
-        var next = current
-        next.flip(as: myIndex, call: call)
-        current = next
-        call = nil
-        send(next, .update)
-        if let flipID {
-            Task {
-                try? await Task.sleep(for: .seconds(1))
-                withAnimation {
-                    reveal.land(flipID)
-                    if reveal.isRevealed { revealed = current }
-                }
-                landed += 1
+        record()
+        guard let flipID else {
+            revealed = current
+            return
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            withAnimation {
+                reveal.land(flipID)
+                if reveal.isRevealed { revealed = current }
             }
+            landed += 1
         }
     }
 
