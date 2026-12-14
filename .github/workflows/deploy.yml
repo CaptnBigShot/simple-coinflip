@@ -29,7 +29,10 @@ jobs:
     needs: test
     # Runs after the tests pass, or without them for a tag.
     if: ${{ !failure() && !cancelled() }}
-    runs-on: macos-15
+    # Apple Silicon by default. When those runners are short (jobs sit at
+    # "Waiting for a runner"), set the repository variable MACOS_RUNNER to
+    # another label, e.g. macos-15-intel.
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-15' }}
     timeout-minutes: 60
     # The secrets live in this environment, which only main and v* tags can use.
     environment: app-store

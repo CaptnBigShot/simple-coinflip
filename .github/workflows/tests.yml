@@ -25,7 +25,10 @@ jobs:
   # needed (they can be slow to get).
   test:
     name: Tests
-    runs-on: macos-15
+    # Apple Silicon by default. When those runners are short (jobs sit at
+    # "Waiting for a runner"), set the repository variable MACOS_RUNNER to
+    # another label, e.g. macos-15-intel.
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-15' }}
     # A healthy run takes about 10 minutes; the default limit is 6 hours.
     timeout-minutes: 30
     steps:
