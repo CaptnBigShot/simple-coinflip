@@ -1,51 +1,68 @@
 import SwiftUI
 
+/// The whole app: tap anywhere to flip, swipe to reset.
 struct CoinflipHome: View {
-    @State private var coin = Coin()
-    @StateObject private var sessionStats = CoinflipStats()
-    @State private var isShowingText = true
-    
-    func flipCoin () -> Void {
-        coin.flip()
-        sessionStats.addCoinflip(coin: coin)
-    }
-    
+    /// How long the coin stays in the air before its result is shown.
+    private static let flipDuration: Duration = .seconds(1)
+
+    @State private var session = CoinflipSession()
+    @State private var reveal = CoinReveal()
+
+    #if os(watchOS)
+    private let layout = CoinflipLayout.watch
+    #else
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    private var layout: CoinflipLayout { horizontalSizeClass == .regular ? .regular : .compact }
+    #endif
+
     var body: some View {
-        ZStack() {
-            CoinflipCoin(coin: coin, isShowingText: isShowingText)
-            CoinflipStatsStack(coin: coin, sessionStats: sessionStats, isShowingText: isShowingText)
-        }.onTapGesture {
-            withAnimation {
-                isShowingText.toggle()
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                withAnimation {
-                    isShowingText.toggle()
-                }
-            }
-            flipCoin()
+        ZStack {
+            CoinflipCoin(result: session.lastResult, isRevealed: reveal.isRevealed, layout: layout)
+            CoinflipStatsStack(
+                result: session.lastResult,
+                headsCount: session.headsCount,
+                tailsCount: session.tailsCount,
+                isRevealed: reveal.isRevealed,
+                layout: layout
+            )
         }
-        .background(Color.black)
-        .foregroundStyle(
-            Color.white
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(.rect)
+        .onTapGesture(perform: flip)
+        .background(.black)
+        .foregroundStyle(.white)
+        // Keep the swipe after `.background`: on watchOS it isn't recognised otherwise.
+        .gesture(
+            DragGesture(minimumDistance: layout.resetSwipeDistance)
+                .onEnded { _ in reset() }
         )
-        .gesture(DragGesture(minimumDistance: 3.0, coordinateSpace: .local)
-            .onEnded { value in
-                print(value.translation)
-                switch(value.translation.width, value.translation.height) {
-                    case (...0, -30...30):  print("left swipe")
-                    case (0..., -30...30):  print("right swipe")
-                    case (-100...100, ...0):  print("up swipe")
-                    case (-100...100, 0...):  print("down swipe")
-                    default:  print("no clue")
-                }
-                coin = Coin()
-                sessionStats.resetStats()
-            }
-        )
+        .preferredColorScheme(.dark)
+    }
+
+    /// Flips the coin. The result is revealed after the flip animation;
+    /// tapping again mid-flip reveals the new result straight away (see
+    /// `CoinReveal`).
+    private func flip() {
+        // Start hiding before recording the flip. `withAnimation` first commits
+        // any pending changes, so flipping first would draw the new result for
+        // a frame before the coin goes up.
+        let flipID = withAnimation(.default) { reveal.flip() }
+        session.flip()
+        guard let flipID else { return }
+        Task {
+            try? await Task.sleep(for: Self.flipDuration)
+            withAnimation { reveal.land(flipID) }
+        }
+    }
+
+    /// Clears the session. The text resets instantly; the coin fades back to
+    /// its idle colour (see `CoinflipCoin`).
+    private func reset() {
+        session.reset()
+        reveal.reset()
     }
 }
 
 #Preview {
-    return CoinflipHome()
+    CoinflipHome()
 }

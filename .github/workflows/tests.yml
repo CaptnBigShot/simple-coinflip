@@ -1,0 +1,53 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iOS
+            scheme: Simply Coinflip
+            platform: iOS Simulator
+            runtime: iOS
+            device: iPhone
+          - name: watchOS
+            scheme: Simply Coinflip Watch App
+            platform: watchOS Simulator
+            runtime: watchOS
+            device: Apple Watch
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Pick a simulator
+        id: sim
+        run: |
+          udid=$(xcrun simctl list devices available --json | jq -r \
+            --arg runtime "${{ matrix.runtime }}" --arg device "${{ matrix.device }}" '
+            [.devices | to_entries | sort_by(.key)[]
+              | select(.key | contains("SimRuntime." + $runtime + "-"))
+              | .value[] | select(.name | startswith($device))]
+            | last | .udid')
+          echo "Using simulator $udid"
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      # Parallel testing clones the simulator, and the watch UI test runner
+      # fails to launch on the clones, so run tests serially.
+      - name: Test
+        run: |
+          xcodebuild test \
+            -project "Simply Coinflip.xcodeproj" \
+            -scheme "${{ matrix.scheme }}" \
+            -destination "platform=${{ matrix.platform }},id=${{ steps.sim.outputs.udid }}" \
+            -parallel-testing-enabled NO

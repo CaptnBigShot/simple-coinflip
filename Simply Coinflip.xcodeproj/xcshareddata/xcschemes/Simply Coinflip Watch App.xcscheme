@@ -16,8 +16,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "67A3A4392C309AB600F4CD94"
-               BuildableName = "Simply Coinflip Watch Watch App.app"
-               BlueprintName = "Simply Coinflip Watch Watch App"
+               BuildableName = "Simply Coinflip Watch App.app"
+               BlueprintName = "Simply Coinflip Watch App"
                ReferencedContainer = "container:Simply Coinflip.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -50,8 +50,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "67A3A4482C309AB600F4CD94"
-               BuildableName = "Simply Coinflip Watch Watch AppTests.xctest"
-               BlueprintName = "Simply Coinflip Watch Watch AppTests"
+               BuildableName = "Simply Coinflip Watch AppTests.xctest"
+               BlueprintName = "Simply Coinflip Watch AppTests"
                ReferencedContainer = "container:Simply Coinflip.xcodeproj">
             </BuildableReference>
          </TestableReference>
@@ -61,8 +61,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "67A3A4522C309AB600F4CD94"
-               BuildableName = "Simply Coinflip Watch Watch AppUITests.xctest"
-               BlueprintName = "Simply Coinflip Watch Watch AppUITests"
+               BuildableName = "Simply Coinflip Watch AppUITests.xctest"
+               BlueprintName = "Simply Coinflip Watch AppUITests"
                ReferencedContainer = "container:Simply Coinflip.xcodeproj">
             </BuildableReference>
          </TestableReference>
@@ -83,8 +83,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "67A3A4392C309AB600F4CD94"
-            BuildableName = "Simply Coinflip Watch Watch App.app"
-            BlueprintName = "Simply Coinflip Watch Watch App"
+            BuildableName = "Simply Coinflip Watch App.app"
+            BlueprintName = "Simply Coinflip Watch App"
             ReferencedContainer = "container:Simply Coinflip.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -100,8 +100,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "67A3A4392C309AB600F4CD94"
-            BuildableName = "Simply Coinflip Watch Watch App.app"
-            BlueprintName = "Simply Coinflip Watch Watch App"
+            BuildableName = "Simply Coinflip Watch App.app"
+            BlueprintName = "Simply Coinflip Watch App"
             ReferencedContainer = "container:Simply Coinflip.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

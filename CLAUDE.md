@@ -1,0 +1,68 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Simply Coinflip is a SwiftUI coin-flip app for iPhone/iPad (iOS 17.4+) with a companion Apple Watch app (watchOS 10.4+). It has no third-party dependencies and uses Swift 6 language mode. The GitHub repo is named `simple-coinflip`; keep that name, even though the app is "Simply Coinflip". The support and privacy page is served by GitHub Pages from the `support-page` branch, which is a separate branch from the app code.
+
+## Build & test
+
+If `xcode-select` points at CommandLineTools, prefix `xcodebuild` with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`. Always pass `-parallel-testing-enabled NO`, because the watch UI test runner fails to launch on the simulator clones that parallel testing creates.
+
+`xcodebuild test` opens the Simulator app, which takes focus from whatever the user is doing. To run headless, set `defaults write com.apple.dt.xcodebuild IDELaunchSimulatorApplicationForTestSessions -bool NO` before the run, then `defaults delete` it afterwards. Check first that it isn't already set, and if it is, leave it alone. `scripts/demo.py` already does this.
+
+```sh
+# iOS: unit + UI tests (scheme uses Simply Coinflip.xctestplan)
+xcodebuild test -project "Simply Coinflip.xcodeproj" -scheme "Simply Coinflip" \
+  -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO
+
+# watchOS
+xcodebuild test -project "Simply Coinflip.xcodeproj" -scheme "Simply Coinflip Watch App" \
+  -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)' -parallel-testing-enabled NO
+
+# One XCTest UI test / one Swift Testing suite
+xcodebuild test ... -only-testing:"Simply Coinflip UITests/CoinflipUITests/testTapShowsResult"
+xcodebuild test ... -only-testing:"Simply Coinflip Tests/CoinRevealTests"
+```
+
+CI (`.github/workflows/tests.yml`) runs both schemes. No linter is configured.
+
+## Architecture
+
+**One set of sources, two apps.** Every Swift file in `Simply Coinflip/` belongs to both the iOS target and the watch target through target membership in `project.pbxproj`. `Simply Coinflip Watch App/` contains only preview assets. The tests are shared the same way: each file in `Simply Coinflip Tests/` and `Simply Coinflip UITests/` is in both the iOS and the watch test target. Unit tests choose which module to import with `#if os(watchOS)`. When you add a source or test file, add it to both matching targets. Shared code must compile on watchOS, so avoid UIKit.
+
+**State.** `CoinflipHome` owns all of it in `@State`:
+- `CoinflipSession`: the last result and the heads/tails tally.
+- `CoinReveal`: whether the result is showing or the coin is in the air.
+
+Both are plain structs, and child views get plain values. Don't make them `@Observable` or pass them down as objects. Each time that was tried, the animations changed: the fading-out text picked up the new result, and on watchOS the reset stopped fading.
+
+**Flip behaviour.** This is deliberate product behaviour; keep it:
+- A tap starts the flip animation, then records the result. This order matters: `withAnimation` first commits any pending state changes, so recording first would draw the new result before the coin goes up.
+- If the result is showing, the coin animates for 1s before the new result appears.
+- If the coin is already in the air, the new result appears at once, so rapid taps are never held up.
+- Every flip carries an ID. `CoinReveal.land(_:)` ignores IDs that a later tap or reset has superseded, so a stale timer can't hide a newer result. `CoinRevealTests` covers this.
+
+**Swipe.** A swipe in any direction resets the session. The `DragGesture` must stay after `.background` in `CoinflipHome`; if it comes first, watchOS doesn't recognise the swipe. The minimum swipe distance is set per device in `CoinflipLayout`.
+
+**Layout.** `CoinflipLayout` holds the size-dependent values. On iOS it picks `.compact` or `.regular` from `horizontalSizeClass`, and on watchOS it uses `.watch`. iPhone is portrait-only; iPad keeps every orientation, because iPad multitasking requires it. Colours and SF Symbols for each result live in `CoinflipResult+Appearance.swift`: heads = `brain.head.profile`, tails = `cat`.
+
+## Checking animations
+
+Unit and UI tests can't see animation frames, so they can't catch a change like the result showing up too early. Check any change to `Views/` or to flip, reveal or reset behaviour against `main`:
+
+```sh
+git worktree add /tmp/coinflip-main main
+scripts/demo.py record ios /tmp/demo/before --repo /tmp/coinflip-main
+scripts/demo.py record ios /tmp/demo/after
+scripts/demo.py compare /tmp/demo/before /tmp/demo/after /tmp/demo/compare
+```
+
+Repeat with `watchos`, then look at every sheet in `/tmp/demo/compare`. Each one shows frames every 0.2s for one demo step, BEFORE above AFTER. The flips are random, so the colours will differ between rows; the timing and what's visible when must not. `record` also writes a captioned `demo.gif`, which is useful for PRs. The scripted steps are in `DemoRecordingTests`, which is skipped unless `DEMO_RECORDING=1`.
+
+## Tests
+
+- Unit tests use Swift Testing; UI tests use XCTest.
+- UI tests find elements by `accessibilityIdentifier`: `CoinflipResult`, `CoinflipResultIcon`, `TotalHeadsCount(Icon)`, `TotalTailsCount(Icon)`. They also check the exact result text, "It's Heads!" / "It's Tails!". Keep both when editing views. `CoinflipResultIcon` must stay a `Text(Image(...))` so that it is exposed as a static text.
+- XCUITest waits for the app to go idle between taps, so it can't reliably exercise reveal timing. Test that in `CoinRevealTests`.
