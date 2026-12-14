@@ -1,0 +1,9 @@
+Simply Coinflip has an iMessage app as well as the iPhone, iPad and Apple Watch apps.
+
+To find it: open Messages, open any conversation, tap the + button next to the message field, then tap More if needed, and choose Simply Coinflip.
+
+- Tap the coin to send a quick flip to the conversation.
+- Tap New Match to ask a question, name the two sides, and choose best of 1, 3, 5 or more. Tap Send, then tap the match's bubble to open it and flip.
+- Each flip is sent to the conversation as soon as the coin is tapped, and the match's bubble shows the score.
+
+No account or sign-in is needed. The app collects no data: a match is carried entirely inside the iMessage messages themselves.

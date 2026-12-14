@@ -54,6 +54,8 @@ platform :ios do
     }
     missing = review_contact.select { |_, value| value.to_s.strip.empty? }.keys
     UI.user_error!("Set the App Review contact secrets; missing: #{missing.join(', ')}") unless missing.empty?
+    # How to find the iMessage app, which reviewers can otherwise miss.
+    review_contact[:notes] = File.read(File.join(__dir__, "review_notes.txt")).strip
 
     connect_api_key
     build = build_number
