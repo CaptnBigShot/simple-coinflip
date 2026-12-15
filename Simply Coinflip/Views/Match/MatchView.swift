@@ -61,7 +61,7 @@ struct MatchView: View {
             let isNextFlip = reveal.isRevealed && newMatch.rounds.count > current.rounds.count
             call = nil
             if isNextFlip {
-                playFlip { current = newMatch }
+                playFlips(to: newMatch)
             } else {
                 current = newMatch
                 // Mid-flip, the landing shows it.
@@ -196,6 +196,14 @@ struct MatchView: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(!canFlipNow)
                     .accessibilityIdentifier("MatchFlipButton")
+                if revealed.canFlipAll(as: myIndex) {
+                    Button(action: flipAll) {
+                        Label("Flip All", systemImage: "forward.fill").frame(maxWidth: .infinity)
+                    }
+                        .buttonStyle(.bordered)
+                        .disabled(!canFlipNow)
+                        .accessibilityIdentifier("MatchFlipAllButton")
+                }
                 if revealed.canSkipTurn && revealed.nextFlipper != myIndex {
                     Button(action: skipTurn) {
                         Text("Skip Their Turn").frame(maxWidth: .infinity)
@@ -210,8 +218,10 @@ struct MatchView: View {
         .controlSize(.large)
     }
 
+    /// Not while a coin is in the air, nor between the flips of a Flip All.
     private var canFlipNow: Bool {
-        reveal.isRevealed && !isSending && revealed.canFlip(as: myIndex) && (!revealed.callsIt || call != nil)
+        reveal.isRevealed && revealed == current && !isSending
+            && revealed.canFlip(as: myIndex) && (!revealed.callsIt || call != nil)
     }
 
     private var flipTitle: String {
@@ -227,28 +237,54 @@ struct MatchView: View {
         var next = current
         next.flip(as: myIndex, call: call)
         call = nil
-        playFlip { current = next }
+        playFlips(to: next)
         send(next, .update)
     }
 
-    /// Puts the coin in the air, applies `record`, then shows the result once
-    /// the coin lands.
-    private func playFlip(_ record: () -> Void) {
+    /// Flips the rest of the match and sends it in one message; the coin
+    /// then plays each round in turn.
+    private func flipAll() {
+        guard canFlipNow, current.canFlipAll(as: myIndex) else { return }
+        var next = current
+        next.flipAll(as: myIndex)
+        call = nil
+        playFlips(to: next)
+        send(next, .update)
+    }
+
+    /// Records `target` as the match, then plays the coin for each round it
+    /// adds, one after another: each result shows once its coin lands.
+    private func playFlips(to target: CoinflipMatch) {
+        let first = current.rounds.count + 1
+        let last = target.rounds.count
         // Start the animation before recording the result, so the new result
         // isn't drawn before the coin goes up.
-        let flipID = withAnimation(.default) { reveal.flip() }
-        record()
-        guard let flipID else {
+        var flipID = withAnimation(.default) { reveal.flip() }
+        current = target
+        guard flipID != nil, first <= last else {
             revealed = current
             return
         }
         Task {
-            try? await Task.sleep(for: .seconds(1))
-            withAnimation {
-                reveal.land(flipID)
-                if reveal.isRevealed { revealed = current }
+            for round in first...last {
+                if round > first {
+                    // A moment on each result, then the next flip.
+                    try? await Task.sleep(for: .seconds(0.5))
+                    guard reveal.isRevealed, current == target else { return }
+                    flipID = withAnimation(.default) { reveal.flip() }
+                }
+                try? await Task.sleep(for: .seconds(round == first ? 1 : 0.7))
+                guard let flipID else { return }
+                withAnimation {
+                    reveal.land(flipID)
+                    if reveal.isRevealed {
+                        revealed = round == last ? current : target.throughRound(round)
+                    }
+                }
+                // A newer flip took over.
+                guard reveal.isRevealed else { return }
+                landed += 1
             }
-            landed += 1
         }
     }
 

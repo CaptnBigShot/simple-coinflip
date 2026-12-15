@@ -135,6 +135,14 @@ struct CoinflipMatch: Equatable, Sendable {
         }
     }
 
+    /// Whether `person` may flip the rest of the match in one go: in a match
+    /// where nobody takes turns or calls a side, unless the next flip
+    /// decides it whatever lands (both sides one win away).
+    func canFlipAll(as person: Int?) -> Bool {
+        guard canFlip(as: person), flipper != .turns, !callsIt else { return false }
+        return CoinflipResult.allCases.contains { winsNeeded - wins($0) > 1 }
+    }
+
     /// Whether the person whose turn it is can be skipped.
     var canSkipTurn: Bool {
         flipper == .turns && !isOver && participants.count > 1
@@ -150,6 +158,21 @@ struct CoinflipMatch: Equatable, Sendable {
         precondition(!callsIt || call != nil, "This match needs a call before each flip")
         rounds.append(Round(result: result, flipper: person, call: callsIt ? call : nil))
         return result
+    }
+
+    /// Flips rounds until the match has a winner.
+    mutating func flipAll(as person: Int?, results: () -> CoinflipResult = { .random() }) {
+        precondition(canFlipAll(as: person), "Check canFlipAll(as:) before flipping them all")
+        while !isOver {
+            flip(as: person, result: results())
+        }
+    }
+
+    /// The match as it stood after its first `count` rounds.
+    func throughRound(_ count: Int) -> CoinflipMatch {
+        var match = self
+        match.rounds = Array(rounds.prefix(count))
+        return match
     }
 
     mutating func skipTurn() {
