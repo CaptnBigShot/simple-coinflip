@@ -37,34 +37,20 @@ final class MarketingScreenshotTests: XCTestCase {
         messages.app.buttons["ComposerSend"].tap()
         messages.send()
 
-        // A match part way through, then won.
+        // A match part way through, then Flip All plays it to a winner.
         messages.openLastMatchBubble()
         flip(messages)
         flip(messages)
         snap("match")
-        while !messages.app.buttons["MatchRematchButton"].exists {
-            flip(messages)
-        }
-        snap("winner")
+        messages.app.buttons["MatchFlipAllButton"].tap()
+        XCTAssertTrue(messages.app.buttons["MatchRematchButton"].waitForExistence(timeout: 15))
 
-        // The chat with the match's bubble, and the drawer on iPhone. iPad has
-        // no drawer, and no quick flip without one.
-        if isPad {
-            messages.send()
-            Thread.sleep(forTimeInterval: 1.5)
-            snap("chat")
-            return
-        }
-        messages.collapse()
+        // The chat with the finished match's bubble. iPad has no drawer to
+        // collapse to: it sends from the expanded app.
+        if !isPad { messages.collapse() }
         messages.send()
         Thread.sleep(forTimeInterval: 1.5)
         snap("chat")
-
-        // A quick flip in the drawer.
-        messages.app.buttons["QuickFlipCoin"].tap()
-        _ = messages.app.staticTexts["QuickFlipResult"].waitForExistence(timeout: 5)
-        Thread.sleep(forTimeInterval: 1.5)
-        snap("quick")
     }
 
     /// Flips and waits for the coin to land, so the screenshot shows the result.

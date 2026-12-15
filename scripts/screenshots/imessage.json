@@ -39,19 +39,6 @@
       "headline": "Play best of 3,\n5 or more",
       "shot": "match",
       "layout": "bleed"
-    },
-    {
-      "headline": "Settle it,\nfair and square",
-      "shot": "winner",
-      "layout": "bleed"
-    },
-    {
-      "headline": "Or just\nflip a coin",
-      "shot": "quick",
-      "layout": "fit",
-      "devices": [
-        "iphone"
-      ]
     }
   ]
 }
