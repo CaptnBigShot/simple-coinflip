@@ -203,6 +203,14 @@ struct HarnessPhone {
             root.buttons["HarnessOpenDrawer"].tap()
         }
         root.buttons["NewMatchButton"].tap()
+        // While the keyboard is up, some iOS versions (26.2) report the form's
+        // rows in the wrong places, so set the options first and type last.
+        let options = whoFlips != nil || callsIt
+        if let whoFlips { tapInForm(root.buttons[whoFlips]) }
+        if callsIt {
+            reveal(root.switches["ComposerCallsIt"])
+            tapInForm(root.switches["ComposerCallsIt"].switches.firstMatch)
+        }
         // Return in Heads goes on to Tails, so typing Tails needs no tap: on a
         // small iPhone the phone is too short to scroll to it reliably.
         let fields = [("ComposerTitle", title), ("ComposerHeads", heads.map { tails == nil ? $0 : $0 + "\n" }),
@@ -214,8 +222,9 @@ struct HarnessPhone {
                 continue
             }
             let field = root.textInput(id)
+            // Back up the form to the question, if the options scrolled it down.
+            reveal(field, startingAbove: options)
             XCTAssertTrue(field.exists, "No \(id) field")
-            reveal(field)
             // A tap just after a scroll can be lost, and on some iOS versions a
             // multi-line field on screen reports that it can't be tapped, so
             // tap where it is until it has the keyboard.
@@ -226,8 +235,6 @@ struct HarnessPhone {
             }
             root.typeText(text)
         }
-        if let whoFlips { reveal(root.buttons[whoFlips]).tap() }
-        if callsIt { reveal(root.switches["ComposerCallsIt"]).switches.firstMatch.tap() }
         root.buttons["ComposerSend"].tap()
         XCTAssertTrue(lastBubble.waitForExistence(timeout: 3))
     }
@@ -236,7 +243,7 @@ struct HarnessPhone {
     /// tap lands on it: on a small iPhone each phone is a short half of the
     /// screen, and the composer and the match are taller than that.
     @discardableResult
-    func reveal(_ element: XCUIElement) -> XCUIElement {
+    func reveal(_ element: XCUIElement, startingAbove: Bool = false) -> XCUIElement {
         // Short drags, without momentum, so a row isn't scrolled past. The
         // form creates its rows only as they scroll into view, so a row that
         // doesn't exist is further down, unless it was last seen above.
@@ -249,7 +256,7 @@ struct HarnessPhone {
             visible = CGRect(x: visible.minX, y: bar.frame.maxY,
                              width: visible.width, height: max(0, visible.maxY - bar.frame.maxY))
         }
-        var above = false
+        var above = startingAbove
         for _ in 0..<10 {
             if element.exists {
                 let frame = element.frame
@@ -261,6 +268,18 @@ struct HarnessPhone {
             from.press(forDuration: 0.05, thenDragTo: to)
         }
         return element
+    }
+
+    /// Scrolls to `element` and taps it, where it is if it reports that it
+    /// can't be tapped, as on some iOS versions it does while on screen.
+    func tapInForm(_ element: XCUIElement) {
+        reveal(element)
+        XCTAssertTrue(element.exists, "Can't find \(element)")
+        if element.isHittable {
+            element.tap()
+        } else {
+            element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
     }
 
     func openLastBubble() {
