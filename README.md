@@ -46,7 +46,7 @@ Releases are automated with [fastlane](https://fastlane.tools) and GitHub Action
 To release:
 
 1. Write the release notes in `fastlane/metadata/en-US/release_notes.txt`, and make any other listing changes, on `main`.
-   The App Store needs iMessage screenshots for an app with a Messages extension: add them to the listing before the first release that includes it.
+   The iMessage screenshots in `fastlane/screenshots/iMessage` come from `scripts/screenshots.py all`, which plays a match in the Simulator's Messages app on an iPhone and an iPad and frames the shots like the rest of the listing. Headlines and pages are in `scripts/screenshots/imessage.json`; `scripts/screenshots.py compose` redraws them without taking the shots again.
 2. Tag the commit on `main` whose TestFlight build you want to ship, with the version in the project: `git tag v1.2 && git push origin v1.2`.
 3. Then bump `MARKETING_VERSION` for the next version. TestFlight doesn't accept new builds for a version that has been released.
 

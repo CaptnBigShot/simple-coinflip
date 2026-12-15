@@ -1,0 +1,44 @@
+{
+  "folder": "iMessage/en-US",
+  "sizes": [
+    {
+      "device": "iphone",
+      "canvas": [
+        1242,
+        2688
+      ],
+      "files": [
+        "{n}_APP_IPHONE_65_{n}.png"
+      ]
+    },
+    {
+      "device": "ipad",
+      "canvas": [
+        2048,
+        2732
+      ],
+      "files": [
+        "{n}_APP_IPAD_PRO_129_{n}.png",
+        "{n}_APP_IPAD_PRO_3GEN_129_{n}.png"
+      ],
+      "layout": "fit"
+    }
+  ],
+  "pages": [
+    {
+      "headline": "Flip together\nin Messages",
+      "shot": "chat",
+      "layout": "fit"
+    },
+    {
+      "headline": "Ask a question.\nName the sides.",
+      "shot": "composer",
+      "layout": "bleed"
+    },
+    {
+      "headline": "Play best of 3,\n5 or more",
+      "shot": "match",
+      "layout": "bleed"
+    }
+  ]
+}

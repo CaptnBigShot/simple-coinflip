@@ -119,6 +119,7 @@ def record(args):
                                                   f"-only-testing:{p['ui_target']}/{p.get('test', 'DemoRecordingTests/testDemoRecording')}"],
                                     cwd=repo, env=env, stdout=log, stderr=subprocess.STDOUT)
         time.sleep(1)
+        stopped = time.time() - start
         recorder.send_signal(signal.SIGINT)
         recorder.communicate()
     finally:
@@ -132,6 +133,14 @@ def record(args):
         if marker:
             label, stamp = event.split("|")
             events.append((label, round(float(stamp) - start, 3)))
+    # On a busy simulator the video comes out shorter than the time it was
+    # recording for, so map the clock onto it from both ends.
+    recorded = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                              "-of", "csv=p=0", video]))
+    if stopped - recorded > 0.3:
+        print(f"The video is {stopped - recorded:.1f}s shorter than the recording; matching the steps to it",
+              flush=True)
+        events = [(label, round(t * recorded / stopped, 3)) for label, t in events]
     events = sorted(set(events), key=lambda e: e[1])
     if not events:
         sys.exit(f"The demo test didn't run (no DEMO_EVENT lines); see {out}/test.log")

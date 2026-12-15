@@ -8,6 +8,7 @@
 
 require "base64"
 require "open3"
+require "pathname"
 
 opt_out_usage # No analytics to fastlane.
 skip_docs     # Don't write fastlane/README.md.
@@ -74,30 +75,53 @@ platform :ios do
     end
 
     # App Store Connect copies the last version's screenshots into a new
-    # version, and its API only gives back re-rendered copies of them. So
-    # upload the ones in the repo only when they have changed since the last
-    # release; the first set in the repo came from App Store Connect.
+    # version, and its API only gives back re-rendered copies of them, so the
+    # repo's copies of the designed originals must never replace them. Upload
+    # only the screenshot sets (a device in a language, such as iMessage on
+    # 6.5" iPhones) with a file changed since the last release, and replace
+    # just those sets in App Store Connect.
     previous = sh("git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || true", log: false).strip
-    new_screenshots = !previous.empty? && !system("git", "diff", "--quiet", previous, "HEAD", "--", "fastlane/screenshots")
-    UI.message(new_screenshots ? "Uploading the screenshots, changed since #{previous}" : "Keeping the screenshots in App Store Connect")
-
-    upload_to_app_store(
+    screenshots = changed_screenshots(previous)
+    listing = {
       app_identifier: APP_ID,
       app_version: version,
       build_number: build.to_s,
       skip_binary_upload: true,
-      metadata_path: "fastlane/metadata",
-      screenshots_path: "fastlane/screenshots",
-      app_rating_config_path: "fastlane/age_rating.json",
-      app_review_information: review_contact,
-      skip_screenshots: !new_screenshots,
-      overwrite_screenshots: true,
       submit_for_review: true,
       automatic_release: true,
       submission_information: { add_id_info_uses_idfa: false },
       run_precheck_before_submit: false,
       force: true # Don't stop to show a preview.
-    )
+    }
+    if screenshots.empty?
+      UI.message("No screenshots changed since #{previous.empty? ? 'the first release' : previous}; keeping App Store Connect's")
+    end
+    # The text, rating and review details, and the version itself, which the
+    # screenshots go into. Submit here unless screenshots follow.
+    upload_to_app_store(listing.merge(
+      metadata_path: "fastlane/metadata",
+      app_rating_config_path: "fastlane/age_rating.json",
+      app_review_information: review_contact,
+      skip_screenshots: true,
+      submit_for_review: screenshots.empty?
+    ))
+    next if screenshots.empty?
+
+    replace_screenshot_sets(app, screenshots)
+    Dir.mktmpdir do |dir|
+      root = Pathname.new(File.join(__dir__, "screenshots"))
+      screenshots.each do |shot|
+        dest = File.join(dir, Pathname.new(File.expand_path(shot.path)).relative_path_from(root))
+        FileUtils.mkdir_p(File.dirname(dest))
+        FileUtils.cp(shot.path, dest)
+      end
+      upload_to_app_store(listing.merge(
+        screenshots_path: dir,
+        skip_metadata: true,
+        # The sets were emptied above; anything else stays as it is.
+        overwrite_screenshots: false
+      ))
+    end
   end
 
   desc "One-time: create a distribution certificate for CI and store it, with the " \
@@ -173,6 +197,37 @@ platform :ios do
       clean: true
     )
     upload_to_testflight(api_key: key, skip_waiting_for_build_processing: !options[:wait])
+  end
+
+  # The screenshots in each set (a device in a language) that has a file
+  # added or changed in fastlane/screenshots since the tag `since`. A set is
+  # uploaded whole, because App Store Connect replaces it whole.
+  def changed_screenshots(since)
+    return [] if since.empty?
+    repo = File.dirname(__dir__)
+    changed = sh("git", "-C", repo, "diff", "--name-only", "--diff-filter=AMR", since, "HEAD", "--", "fastlane/screenshots",
+                 log: false).lines.map { |path| File.join(repo, path.strip) }
+    all = Deliver::Loader.load_app_screenshots(File.join(__dir__, "screenshots"), false)
+    sets = all.select { |shot| changed.include?(File.expand_path(shot.path)) }
+              .map { |shot| [shot.language, shot.display_type] }.uniq
+    sets.each { |language, type| UI.message("Uploading the #{language} #{type} screenshots, changed since #{since}") }
+    all.select { |shot| sets.include?([shot.language, shot.display_type]) }
+  end
+
+  # Empties the sets that `screenshots` will fill, in the version being
+  # edited, and leaves every other set alone.
+  def replace_screenshot_sets(app, screenshots)
+    version = app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
+    UI.user_error!("App Store Connect has no version to edit") unless version
+    sets = screenshots.map { |shot| [shot.language, shot.display_type] }.uniq
+    version.get_app_store_version_localizations.each do |localization|
+      localization.get_app_screenshot_sets.each do |set|
+        next unless sets.include?([localization.locale, set.screenshot_display_type])
+        UI.message("Replacing the #{set.app_screenshots&.size || 0} #{localization.locale} " \
+                   "#{set.screenshot_display_type} screenshots in App Store Connect")
+        set.delete!
+      end
+    end
   end
 
   # Registers any bundle ID in TARGETS that the developer account doesn't have
