@@ -24,6 +24,34 @@ struct MessagesScreen: Equatable {
     var openCount = 0
 }
 
+extension MessagesScreen.Content {
+    /// What opening a match's bubble shows, and whether the match screen
+    /// starts afresh.
+    ///
+    /// Opening the match that's already showing, from the same session,
+    /// keeps its screen. On an iPhone, Messages selects the bubble the
+    /// extension has just sent, which is that match: starting afresh would
+    /// land a coin that's still in the air.
+    ///
+    /// - Parameters:
+    ///   - opened: the match read from the bubble.
+    ///   - isOpenSession: whether the bubble is in the open match's session.
+    ///   - showing: what the expanded view shows now.
+    static func opening(
+        _ opened: Result<CoinflipMatch, MatchLinkError>, isOpenSession: Bool, showing: Self
+    ) -> (content: Self, startsAfresh: Bool) {
+        switch (opened, showing) {
+        case (.success(let match), .match(let shown)) where isOpenSession:
+            // A session's flips only add rounds: never go back to an older bubble.
+            (.match(match.rounds.count < shown.rounds.count ? shown : match), false)
+        case (.success(let match), _):
+            (.match(match), true)
+        case (.failure(let error), _):
+            (.unreadable(error), true)
+        }
+    }
+}
+
 /// How a match message relates to the ones before it.
 enum MatchSendKind: Equatable, Sendable {
     /// A quick flip: a message of its own.

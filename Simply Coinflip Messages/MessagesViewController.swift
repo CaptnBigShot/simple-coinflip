@@ -1,4 +1,5 @@
 import Messages
+import os
 import SwiftUI
 import UIKit
 
@@ -17,6 +18,9 @@ final class MessagesViewController: MSMessagesAppViewController {
     /// Stands in for the local participant if there is no conversation.
     private let fallbackID = UUID()
     private lazy var host = UIHostingController(rootView: root)
+    /// Messages' calls into the extension, for Console when a device does
+    /// something the Simulator doesn't.
+    private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Simply Coinflip", category: "Messages")
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -36,6 +40,7 @@ final class MessagesViewController: MSMessagesAppViewController {
 
     override func willBecomeActive(with conversation: MSConversation) {
         super.willBecomeActive(with: conversation)
+        log.info("willBecomeActive, selected message: \(conversation.selectedMessage != nil)")
         if let message = conversation.selectedMessage {
             open(message)
         } else {
@@ -47,6 +52,7 @@ final class MessagesViewController: MSMessagesAppViewController {
 
     override func didSelect(_ message: MSMessage, conversation: MSConversation) {
         super.didSelect(message, conversation: conversation)
+        log.info("didSelect")
         open(message)
         render()
     }
@@ -54,6 +60,7 @@ final class MessagesViewController: MSMessagesAppViewController {
     /// Shows a flip someone else just made in the match that's open.
     override func didReceive(_ message: MSMessage, conversation: MSConversation) {
         super.didReceive(message, conversation: conversation)
+        log.info("didReceive")
         guard let session, message.session == session, case .match = expanded,
               case .success(let match) = MatchMessage.match(in: message)
         else { return }
@@ -63,18 +70,21 @@ final class MessagesViewController: MSMessagesAppViewController {
 
     override func didTransition(to presentationStyle: MSMessagesAppPresentationStyle) {
         super.didTransition(to: presentationStyle)
+        log.info("didTransition to \(presentationStyle.rawValue)")
         render()
     }
 
     // MARK: Screens
 
     private func open(_ message: MSMessage) {
+        let isOpenSession = session != nil && message.session == session
+        let opening = MessagesScreen.Content.opening(
+            MatchMessage.match(in: message), isOpenSession: isOpenSession, showing: expanded
+        )
+        log.info("open, starts afresh: \(opening.startsAfresh)")
         session = message.session
-        openCount += 1
-        switch MatchMessage.match(in: message) {
-        case .success(let match): expanded = .match(match)
-        case .failure(let error): expanded = .unreadable(error)
-        }
+        expanded = opening.content
+        if opening.startsAfresh { openCount += 1 }
     }
 
     private func render() {
