@@ -31,7 +31,8 @@ final class MatchUITests: XCTestCase {
 
         you.quickFlipCoin.tap()
         let retry = you.root.buttons["QuickFlipRetry"]
-        XCTAssertTrue(retry.waitForExistence(timeout: 3))
+        // It appears once the coin lands.
+        XCTAssertTrue(retry.waitForExistence(timeout: 6))
         XCTAssertEqual(harness.sentCount.label, "0 sent")
 
         retry.tap()
@@ -202,12 +203,28 @@ struct HarnessPhone {
             root.buttons["HarnessOpenDrawer"].tap()
         }
         root.buttons["NewMatchButton"].tap()
-        for (id, text) in [("ComposerTitle", title), ("ComposerHeads", heads), ("ComposerTails", tails)] {
+        // Return in Heads goes on to Tails, so typing Tails needs no tap: on a
+        // small iPhone the phone is too short to scroll to it reliably.
+        let fields = [("ComposerTitle", title), ("ComposerHeads", heads.map { tails == nil ? $0 : $0 + "\n" }),
+                      ("ComposerTails", tails)]
+        for (id, text) in fields {
             guard let text else { continue }
+            if id == "ComposerTails", heads != nil {
+                root.typeText(text)
+                continue
+            }
             let field = root.textInput(id)
             XCTAssertTrue(field.exists, "No \(id) field")
-            reveal(field).tap()
-            field.typeText(text)
+            reveal(field)
+            // A tap just after a scroll can be lost, and on some iOS versions a
+            // multi-line field on screen reports that it can't be tapped, so
+            // tap where it is until it has the keyboard.
+            let focused = NSPredicate(format: "hasKeyboardFocus == true")
+            for _ in 0..<3 where !focused.evaluate(with: field) {
+                field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: focused, object: field)], timeout: 2)
+            }
+            root.typeText(text)
         }
         if let whoFlips { reveal(root.buttons[whoFlips]).tap() }
         if callsIt { reveal(root.switches["ComposerCallsIt"]).switches.firstMatch.tap() }
@@ -223,12 +240,21 @@ struct HarnessPhone {
         // Short drags, without momentum, so a row isn't scrolled past. The
         // form creates its rows only as they scroll into view, so a row that
         // doesn't exist is further down, unless it was last seen above.
+        // The form runs under its navigation bar, where a tap lands on the bar.
+        var visible = root.frame
+        let form = root.collectionViews.firstMatch
+        if form.exists { visible = visible.intersection(form.frame) }
+        let bar = root.navigationBars.firstMatch
+        if bar.exists, bar.frame.maxY > visible.minY {
+            visible = CGRect(x: visible.minX, y: bar.frame.maxY,
+                             width: visible.width, height: max(0, visible.maxY - bar.frame.maxY))
+        }
         var above = false
         for _ in 0..<10 {
             if element.exists {
                 let frame = element.frame
-                if root.frame.contains(frame) { break }
-                above = frame.midY < root.frame.midY
+                if visible.contains(frame) { break }
+                above = frame.midY < visible.midY
             }
             let from = root.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: above ? 0.35 : 0.65))
             let to = root.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: above ? 0.65 : 0.35))

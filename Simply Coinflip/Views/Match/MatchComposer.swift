@@ -14,6 +14,7 @@ struct MatchComposer: View {
     @State private var isSending = false
     @State private var showsError = false
     @FocusState private var titleFocused: Bool
+    @FocusState private var focusedSide: CoinflipResult?
 
     private var flipperFooter: String {
         switch flipper {
@@ -83,6 +84,10 @@ struct MatchComposer: View {
         HStack(spacing: 12) {
             MatchCoin(result: side, size: 26)
             TextField(side.title, text: name, prompt: Text(side.title))
+                .focused($focusedSide, equals: side)
+                // Return in Heads goes on to Tails.
+                .submitLabel(side == .heads ? .next : .done)
+                .onSubmit { if side == .heads { focusedSide = .tails } }
                 .accessibilityIdentifier(id)
         }
     }
