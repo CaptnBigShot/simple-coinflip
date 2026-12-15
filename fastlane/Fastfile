@@ -109,7 +109,7 @@ platform :ios do
 
     replace_screenshot_sets(app, screenshots)
     Dir.mktmpdir do |dir|
-      root = Pathname.new(File.join(__dir__, "screenshots"))
+      root = Pathname.new(screenshots_dir)
       screenshots.each do |shot|
         dest = File.join(dir, Pathname.new(File.expand_path(shot.path)).relative_path_from(root))
         FileUtils.mkdir_p(File.dirname(dest))
@@ -204,14 +204,23 @@ platform :ios do
   # uploaded whole, because App Store Connect replaces it whole.
   def changed_screenshots(since)
     return [] if since.empty?
-    repo = File.dirname(__dir__)
-    changed = sh("git", "-C", repo, "diff", "--name-only", "--diff-filter=AMR", since, "HEAD", "--", "fastlane/screenshots",
-                 log: false).lines.map { |path| File.join(repo, path.strip) }
-    all = Deliver::Loader.load_app_screenshots(File.join(__dir__, "screenshots"), false)
+    changed = sh("git", "-C", repo_root, "diff", "--name-only", "--diff-filter=AMR", since, "HEAD", "--", "fastlane/screenshots",
+                 log: false).lines.map { |path| File.join(repo_root, path.strip) }
+    all = Deliver::Loader.load_app_screenshots(screenshots_dir, false)
     sets = all.select { |shot| changed.include?(File.expand_path(shot.path)) }
               .map { |shot| [shot.language, shot.display_type] }.uniq
     sets.each { |language, type| UI.message("Uploading the #{language} #{type} screenshots, changed since #{since}") }
     all.select { |shot| sets.include?([shot.language, shot.display_type]) }
+  end
+
+  # The repo's absolute path. Not from __dir__: fastlane loads the Fastfile
+  # by a relative path and runs lanes in ./fastlane, so __dir__ is "." there.
+  def repo_root
+    @repo_root ||= sh("git", "rev-parse", "--show-toplevel", log: false).strip
+  end
+
+  def screenshots_dir
+    File.join(repo_root, "fastlane", "screenshots")
   end
 
   # Empties the sets that `screenshots` will fill, in the version being
