@@ -41,14 +41,22 @@ jobs:
       - name: Pick simulators
         id: sim
         run: |
+          # The newest runtime's last device whose name starts with $2, or,
+          # with $3, the one named exactly that if there is one.
           pick() {
-            xcrun simctl list devices available --json | jq -r --arg runtime "$1" --arg device "$2" '
+            xcrun simctl list devices available --json | jq -r --arg runtime "$1" --arg device "$2" --arg exact "${3:-}" '
               [.devices | to_entries | sort_by(.key)[]
                 | select(.key | contains("SimRuntime." + $runtime + "-"))
                 | .value[] | select(.name | startswith($device))]
-              | last | .udid'
+              | (map(select(.name == $exact)) | last) // last | .udid'
           }
-          echo "ios=$(pick iOS iPhone)" >> "$GITHUB_OUTPUT"
+          # A full-size iPhone, as the tests are written on: the last one is
+          # often an iPhone SE, where the match harness's two phones are too
+          # short to use.
+          ios=$(pick iOS "iPhone 17" "iPhone 17")
+          [ "$ios" = null ] && ios=$(pick iOS "iPhone 16" "iPhone 16")
+          [ "$ios" = null ] && ios=$(pick iOS iPhone)
+          echo "ios=$ios" >> "$GITHUB_OUTPUT"
           echo "watchos=$(pick watchOS "Apple Watch")" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
