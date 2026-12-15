@@ -255,3 +255,50 @@ struct CoinflipMatchTests {
         #expect(base.restoring(rounds: rounds, skippedTurns: 0)?.rounds == rounds)
     }
 }
+
+// The match screens are iOS-only.
+#if os(iOS)
+struct MessagesScreenTests {
+    private let start = CoinflipMatch(bestOf: 3, participants: [ann])
+
+    private func flippedMatch(_ times: Int) -> CoinflipMatch {
+        var match = start
+        for _ in 0..<times { match.flip(as: 0, result: .heads) }
+        return match
+    }
+
+    @Test func reopeningTheShowingMatchKeepsItsScreen() {
+        // Messages selects the bubble just sent: the coin must stay in the air.
+        let opening = MessagesScreen.Content.opening(.success(flippedMatch(1)), isOpenSession: true, showing: .match(flippedMatch(1)))
+        #expect(opening.content == .match(flippedMatch(1)))
+        #expect(!opening.startsAfresh)
+    }
+
+    @Test func reopeningKeepsTheNewerFlip() {
+        let older = MessagesScreen.Content.opening(.success(flippedMatch(1)), isOpenSession: true, showing: .match(flippedMatch(2)))
+        #expect(older.content == .match(flippedMatch(2)))
+        let newer = MessagesScreen.Content.opening(.success(flippedMatch(2)), isOpenSession: true, showing: .match(flippedMatch(1)))
+        #expect(newer.content == .match(flippedMatch(2)))
+        #expect(!newer.startsAfresh)
+    }
+
+    @Test func anotherMatchStartsAfresh() {
+        let opening = MessagesScreen.Content.opening(.success(start), isOpenSession: false, showing: .match(flippedMatch(1)))
+        #expect(opening.content == .match(start))
+        #expect(opening.startsAfresh)
+    }
+
+    @Test func theSameMatchFromTheComposerOrDrawerStartsAfresh() {
+        for showing in [MessagesScreen.Content.composer, .quickFlip] {
+            let opening = MessagesScreen.Content.opening(.success(start), isOpenSession: true, showing: showing)
+            #expect(opening.startsAfresh)
+        }
+    }
+
+    @Test func anUnreadableBubbleStartsAfresh() {
+        let opening = MessagesScreen.Content.opening(.failure(.invalid), isOpenSession: true, showing: .match(start))
+        #expect(opening.content == .unreadable(.invalid))
+        #expect(opening.startsAfresh)
+    }
+}
+#endif

@@ -153,9 +153,15 @@ struct MatchHarness: View {
     // MARK: Messages
 
     private func open(_ bubble: Bubble, on index: Int) {
+        let showing: MessagesScreen.Content = if case .expanded(let content) = phones[index].mode { content } else { .composer }
+        let opening = MessagesScreen.Content.opening(
+            .success(bubble.match),
+            isOpenSession: bubble.session != nil && bubble.session == phones[index].session,
+            showing: showing
+        )
         phones[index].session = bubble.session
-        phones[index].openCount += 1
-        phones[index].mode = .expanded(.match(bubble.match))
+        if opening.startsAfresh { phones[index].openCount += 1 }
+        phones[index].mode = .expanded(opening.content)
     }
 
     private func actions(for index: Int) -> MatchActions {
@@ -192,8 +198,8 @@ struct MatchHarness: View {
             phones[index].openCount += 1
             phones[index].mode = .expanded(.match(match))
         case .update:
-            phones[index].session = session
-            phones[index].mode = .expanded(.match(match))
+            // As on an iPhone, Messages then selects the bubble just sent.
+            if let bubble = chat.last { open(bubble, on: index) }
         }
 
         // Anyone else with this match open gets the new flip.
