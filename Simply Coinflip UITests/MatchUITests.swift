@@ -61,7 +61,7 @@ final class MatchUITests: XCTestCase {
         XCTAssertTrue(harness.waitForLabel(of: you.status, matching: "(Burgers|Shawarma) wins 2–[01]"))
         XCTAssertTrue(you.root.staticTexts["MatchRound2"].exists)
 
-        rematch.tap()
+        you.reveal(rematch).tap()
         XCTAssertTrue(harness.waitForLabel(of: you.status, matching: "Best of 3 · first to 2"))
         XCTAssertEqual(you.root.staticTexts["MatchHeadsScore"].label, "0")
         XCTAssertEqual(you.root.staticTexts["MatchTailsScore"].label, "0")
@@ -125,7 +125,7 @@ final class MatchUITests: XCTestCase {
         XCTAssertFalse(you.flipButton.isEnabled)
         XCTAssertEqual(you.flipButton.label, "Call a Side First")
 
-        you.root.buttons["Heads"].tap()
+        you.reveal(you.root.buttons["Heads"]).tap()
         you.flip()
         XCTAssertTrue(you.root.staticTexts["MatchRound1"].waitForExistence(timeout: 3))
         XCTAssertEqual(harness.sentCount.label, "2 sent")
@@ -158,6 +158,25 @@ struct Harness {
     }
 }
 
+extension XCUIElement {
+    /// The text input with this identifier. A multi-line `TextField` shows up
+    /// as a text view or a text field, depending on the iOS version and the
+    /// screen width, so this finds either, preferring one that can be tapped.
+    func textInput(_ identifier: String, timeout: TimeInterval = 3) -> XCUIElement {
+        let types = [XCUIElement.ElementType.textField, .textView].map { $0.rawValue }
+        let query = descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == %@ AND elementType IN %@", identifier, types))
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            if let input = query.allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) {
+                return input
+            }
+            Thread.sleep(forTimeInterval: 0.2)
+        } while Date() < deadline
+        return query.firstMatch
+    }
+}
+
 /// One person's phone in the harness, and the match screens on it.
 @MainActor
 struct HarnessPhone {
@@ -183,27 +202,37 @@ struct HarnessPhone {
             root.buttons["HarnessOpenDrawer"].tap()
         }
         root.buttons["NewMatchButton"].tap()
-        let titleField = root.textFields["ComposerTitle"]
-        XCTAssertTrue(titleField.waitForExistence(timeout: 3))
-        titleField.tap()
-        titleField.typeText(title)
-        for (id, name) in [("ComposerHeads", heads), ("ComposerTails", tails)] {
-            guard let name else { continue }
-            root.textFields[id].tap()
-            root.textFields[id].typeText(name)
+        for (id, text) in [("ComposerTitle", title), ("ComposerHeads", heads), ("ComposerTails", tails)] {
+            guard let text else { continue }
+            let field = root.textInput(id)
+            XCTAssertTrue(field.exists, "No \(id) field")
+            reveal(field).tap()
+            field.typeText(text)
         }
-        if let whoFlips { scrollTo(root.buttons[whoFlips]).tap() }
-        if callsIt { scrollTo(root.switches["ComposerCallsIt"]).switches.firstMatch.tap() }
+        if let whoFlips { reveal(root.buttons[whoFlips]).tap() }
+        if callsIt { reveal(root.switches["ComposerCallsIt"]).switches.firstMatch.tap() }
         root.buttons["ComposerSend"].tap()
         XCTAssertTrue(lastBubble.waitForExistence(timeout: 3))
     }
 
-    /// Scrolls the composer until `element` is on screen: on iPhone each
-    /// phone is half the screen, and the form only makes rows that show.
+    /// Scrolls this phone's screen until `element` is inside the phone, so a
+    /// tap lands on it: on a small iPhone each phone is a short half of the
+    /// screen, and the composer and the match are taller than that.
     @discardableResult
-    func scrollTo(_ element: XCUIElement) -> XCUIElement {
-        for _ in 0..<4 where !(element.exists && element.isHittable) {
-            root.collectionViews.firstMatch.swipeUp(velocity: .slow)
+    func reveal(_ element: XCUIElement) -> XCUIElement {
+        // Short drags, without momentum, so a row isn't scrolled past. The
+        // form creates its rows only as they scroll into view, so a row that
+        // doesn't exist is further down, unless it was last seen above.
+        var above = false
+        for _ in 0..<10 {
+            if element.exists {
+                let frame = element.frame
+                if root.frame.contains(frame) { break }
+                above = frame.midY < root.frame.midY
+            }
+            let from = root.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: above ? 0.35 : 0.65))
+            let to = root.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: above ? 0.65 : 0.35))
+            from.press(forDuration: 0.05, thenDragTo: to)
         }
         return element
     }
@@ -217,7 +246,7 @@ struct HarnessPhone {
     func flip() {
         let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: flipButton)
         XCTAssertEqual(XCTWaiter().wait(for: [enabled], timeout: 3), .completed)
-        flipButton.tap()
+        reveal(flipButton).tap()
     }
 }
 #endif

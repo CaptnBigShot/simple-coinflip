@@ -149,8 +149,8 @@ private struct Messages {
     }
 
     func type(_ text: String, into identifier: String) {
-        let field = app.textFields[identifier]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        let field = app.textInput(identifier, timeout: 5)
+        XCTAssertTrue(field.exists)
         field.tap()
         field.typeText(text)
     }
