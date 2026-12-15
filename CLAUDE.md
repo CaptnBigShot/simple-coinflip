@@ -38,7 +38,7 @@ CI (`.github/workflows/tests.yml`) runs both schemes. It skips changes that only
 - A release also sets the age rating from `fastlane/age_rating.json`, and App Review's contact details from the `REVIEW_FIRST_NAME`, `REVIEW_LAST_NAME`, `REVIEW_EMAIL` and `REVIEW_PHONE` secrets (the phone number starts with `+` and the country code). App Store Connect won't take a submission without them. The App Review notes come from `fastlane/review_notes.txt`, which tells reviewers where to find the iMessage app.
 - `ITSAppUsesNonExemptEncryption = NO` is set on both apps so that uploads don't stop at the export-compliance question.
 - Every shipping target is listed in `TARGETS` in the Fastfile, with its bundle ID. CI registers a missing App ID before it fetches the profiles, so a new extension needs only that entry.
-- An app with a Messages extension needs iMessage screenshots in the listing. Like the others, they are designed images, not simulator captures.
+- An app with a Messages extension needs iMessage screenshots in the listing, in `fastlane/screenshots/iMessage`. `scripts/screenshots.py` makes them: `capture iphone|ipad` plays a match in the Simulator's Messages app (`MarketingScreenshotTests`, skipped unless `MARKETING_SCREENSHOTS=1`) on a simulator of its own that it erases each time, and `compose` frames the shots on the gradient with a headline, as `scripts/screenshots/imessage.json` lists them (`Compose.swift`, SwiftUI's `ImageRenderer`). Change a headline or a page there and rerun `compose`; rerun `capture` when the screens change. Look at the `build/screenshots/preview-*.png` it writes before committing. The pages for the main listing are still the designed originals.
 
 ## Architecture
 

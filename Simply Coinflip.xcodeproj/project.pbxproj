@@ -19,6 +19,7 @@
 		38C98D9A65600AB44FDE6495 /* CoinflipMatchLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7AF687F0E5236154BED48B8 /* CoinflipMatchLinkTests.swift */; };
 		3A664DE201C7EAE8CE004FA1 /* MatchCoin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F646C39A9C8DA39C304921F /* MatchCoin.swift */; };
 		495731EBC2520ABAC93583CA /* MatchCoin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F646C39A9C8DA39C304921F /* MatchCoin.swift */; };
+		4CC4C5B13393C71D589B5D7B /* MarketingScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6EC02120BB57990CFD82D94 /* MarketingScreenshotTests.swift */; };
 		50484F7B5F63FC139A7B1820 /* CoinflipMatch+Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7698B88B1ED1C9B7D542563D /* CoinflipMatch+Text.swift */; };
 		5873375BE023D7CB1F25ADBA /* MatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C174203ABD412C1990921C47 /* MatchView.swift */; };
 		5E946CF97D5C7C37B48D73BA /* MatchCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F35540C561912104B65BCC16 /* MatchCard.swift */; };
@@ -57,6 +58,7 @@
 		93FF48B06E9D29845180345D /* MessagesRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D5D188FDA06F8C5538C4ECD /* MessagesRoot.swift */; };
 		977FF9EEC97AEE51F60E16FD /* Simply Coinflip Messages.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A3E003E16E9C8E06899BDDD3 /* Simply Coinflip Messages.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A2244B7940A05B9E966A864C /* CoinflipMatch+Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7698B88B1ED1C9B7D542563D /* CoinflipMatch+Text.swift */; };
+		A2C8F128FD4DBECAA2DD3DA8 /* MarketingScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6EC02120BB57990CFD82D94 /* MarketingScreenshotTests.swift */; };
 		ABFA94F0AB3AD09276E9B98C /* MatchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4486C57B6C10A568E9D9D746 /* MatchUITests.swift */; };
 		AE0B3B0056635E08DBBBA464 /* CoinflipMatch+Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CC4CFC5F1857D37BB7A4277 /* CoinflipMatch+Link.swift */; };
 		AEA5D1232C30788E0098247B /* CoinflipLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA5D1222C30788E0098247B /* CoinflipLayout.swift */; };
@@ -199,6 +201,7 @@
 		E4709E50FD9CAA8E61B25995 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		EB015790C4613AB9E070ABE2 /* MessagesDemoTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MessagesDemoTests.swift; sourceTree = "<group>"; };
 		F35540C561912104B65BCC16 /* MatchCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchCard.swift; sourceTree = "<group>"; };
+		F6EC02120BB57990CFD82D94 /* MarketingScreenshotTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MarketingScreenshotTests.swift; sourceTree = "<group>"; };
 		F7AF687F0E5236154BED48B8 /* CoinflipMatchLinkTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoinflipMatchLinkTests.swift; sourceTree = "<group>"; };
 		FA3413DE6D3677F78641E907 /* MatchMessage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchMessage.swift; sourceTree = "<group>"; };
 		FB6808CAD3422D59B936D324 /* MatchComposer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchComposer.swift; sourceTree = "<group>"; };
@@ -359,6 +362,7 @@
 				C0FF1E000000000000000030 /* DemoRecordingTests.swift */,
 				4486C57B6C10A568E9D9D746 /* MatchUITests.swift */,
 				EB015790C4613AB9E070ABE2 /* MessagesDemoTests.swift */,
+				F6EC02120BB57990CFD82D94 /* MarketingScreenshotTests.swift */,
 			);
 			path = "Simply Coinflip UITests";
 			sourceTree = "<group>";
@@ -711,6 +715,7 @@
 				C0FF1E000000000000000003 /* LaunchTests.swift in Sources */,
 				ABFA94F0AB3AD09276E9B98C /* MatchUITests.swift in Sources */,
 				2C8B3B4C44D2CDFC70001038 /* MessagesDemoTests.swift in Sources */,
+				4CC4C5B13393C71D589B5D7B /* MarketingScreenshotTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -762,6 +767,7 @@
 				67EBFB292C1E473A00B42D39 /* CoinflipUITests.swift in Sources */,
 				2BD8227D638A173B6D876251 /* MatchUITests.swift in Sources */,
 				22ADEB2307F6EE9F03A5900D /* MessagesDemoTests.swift in Sources */,
+				A2C8F128FD4DBECAA2DD3DA8 /* MarketingScreenshotTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

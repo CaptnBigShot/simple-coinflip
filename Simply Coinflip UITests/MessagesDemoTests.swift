@@ -116,8 +116,9 @@ extension MessagesDemoTests {
 }
 
 /// The Simulator's Messages app, and the steps the demo takes in it.
+/// The Simulator's Messages app, for tests that drive the extension in it.
 @MainActor
-private struct Messages {
+struct Messages {
     let app = XCUIApplication(bundleIdentifier: "com.apple.MobileSMS")
 
     /// Opens the Simulator's first test conversation. A tap before the list
@@ -135,17 +136,33 @@ private struct Messages {
 
     /// Opens the + menu and scrolls its list of apps to Simply Coinflip.
     func openExtension() {
-        app.buttons["add"].tap()
+        // On iPad the conversation opens with the keyboard up, and then the
+        // + button doesn't open the menu.
+        let hide = app.keyboards.buttons["Hide keyboard"]
+        if hide.exists { hide.tap() }
         let list = app.cells["Audio"]
-        XCTAssertTrue(list.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !list.exists {
+            app.buttons["add"].tap()
+            _ = list.waitForExistence(timeout: 3)
+        }
+        XCTAssertTrue(list.exists)
         // A swipe while the menu is still animating in lands as a tap.
         Thread.sleep(forTimeInterval: 1)
         let row = app.cells.matching(NSPredicate(format: "label == 'Simply Coinflip'")).firstMatch
         for _ in 0..<5 where !row.waitForExistence(timeout: 1) {
             list.swipeUp()
         }
-        row.tap()
-        XCTAssertTrue(app.buttons["QuickFlipCoin"].waitForExistence(timeout: 5))
+        // A tap while the list is still scrolling is lost, so tap until the
+        // extension opens: in the drawer on iPhone, and expanded, with the
+        // composer, on iPad.
+        let opened = app.buttons.matching(NSPredicate(
+            format: "identifier IN %@", ["QuickFlipCoin", "ComposerSend"])).firstMatch
+        for _ in 0..<3 where !opened.exists {
+            Thread.sleep(forTimeInterval: 0.5)
+            if row.exists { row.tap() }
+            _ = opened.waitForExistence(timeout: 4)
+        }
+        XCTAssertTrue(opened.exists)
     }
 
     func type(_ text: String, into identifier: String) {
@@ -157,9 +174,16 @@ private struct Messages {
 
     /// Taps Messages' send arrow. In the Simulator, Messages puts a message
     /// from the extension in the input field rather than sending it.
+    /// It appears once the message has been staged, and a tap while the
+    /// extension is still collapsing is lost, so it taps until it's gone.
     func send() {
         let button = app.buttons["sendButton"]
-        if button.waitForExistence(timeout: 3) { button.tap() }
+        guard button.waitForExistence(timeout: 5) else { return }
+        for _ in 0..<3 where button.exists {
+            Thread.sleep(forTimeInterval: 0.5)
+            button.tap()
+            _ = button.waitForNonExistence(timeout: 2)
+        }
     }
 
     func openLastMatchBubble() {
