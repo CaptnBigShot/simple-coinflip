@@ -49,9 +49,8 @@ struct MatchActions {
     var close: @MainActor () -> Void
 }
 
-#if DEBUG
+// Not only in Debug: Release builds compile the #Preview blocks that use it.
 extension MatchActions {
     /// Does nothing: for previews.
     @MainActor static let preview = MatchActions(send: { _, _ in }, compose: {}, close: {})
 }
-#endif
