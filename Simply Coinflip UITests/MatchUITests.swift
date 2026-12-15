@@ -69,6 +69,28 @@ final class MatchUITests: XCTestCase {
         XCTAssertFalse(you.root.staticTexts["MatchRound1"].exists)
     }
 
+    /// Flip All sends the finished match at once; both phones play its rounds.
+    @MainActor
+    func testFlipAllPlaysToAWinner() throws {
+        let harness = Harness.launch()
+        let you = harness.phone("You"), alex = harness.phone("Alex")
+        you.compose(title: "Who drives?")
+        alex.openLastBubble()
+        you.openLastBubble()
+
+        you.reveal(you.root.buttons["MatchFlipAllButton"]).tap()
+        XCTAssertEqual(harness.sentCount.label, "2 sent", "The whole match goes in one message")
+        XCTAssertTrue(harness.waitForLabel(of: harness.lastCaption, matching: "Who drives\\?"))
+        XCTAssertTrue(harness.waitForLabel(of: harness.app.staticTexts["HarnessLastSubcaption"], matching: "Heads (2 – [01]|[01] – 2) Tails"))
+
+        for phone in [you, alex] {
+            XCTAssertTrue(phone.root.buttons["MatchRematchButton"].waitForExistence(timeout: 10))
+            XCTAssertTrue(harness.waitForLabel(of: phone.status, matching: "(Heads|Tails) wins 2–[01]"))
+            XCTAssertTrue(phone.root.staticTexts["MatchRound2"].exists)
+        }
+        XCTAssertFalse(you.root.buttons["MatchFlipAllButton"].exists)
+    }
+
     /// What the other person sees: the bubble updating in the chat, and the
     /// open match updating as soon as someone else flips.
     @MainActor

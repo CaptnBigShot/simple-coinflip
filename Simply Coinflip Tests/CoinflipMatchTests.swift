@@ -159,6 +159,46 @@ struct CoinflipMatchTests {
         #expect(match.nextFlipper == nil)
     }
 
+    // MARK: Flip all
+
+    @Test func flipAllFlipsUntilThereIsAWinner() {
+        var match = CoinflipMatch(bestOf: 5, participants: [ann, bob])
+        var results: [CoinflipResult] = [.heads, .tails, .heads, .tails, .tails]
+        match.flipAll(as: 1) { results.removeFirst() }
+        #expect(match.winner == .tails)
+        #expect(match.rounds.count == 5)
+        #expect(match.rounds.allSatisfy { $0.flipper == 1 })
+        #expect(results.isEmpty)
+    }
+
+    @Test func flipAllNeedsMoreThanOneFlipLeft() {
+        var match = CoinflipMatch(bestOf: 3, participants: [ann])
+        #expect(match.canFlipAll(as: 0))
+        match.flip(as: 0, result: .heads)
+        // Heads needs one more win, but Tails needs two.
+        #expect(match.canFlipAll(as: 0))
+        match.flip(as: 0, result: .tails)
+        #expect(!match.canFlipAll(as: 0), "One flip decides it: that's just Flip")
+        #expect(!CoinflipMatch(bestOf: 1, participants: [ann]).canFlipAll(as: 0))
+    }
+
+    @Test func flipAllIsOnlyForMatchesWithoutTurnsOrCalls() {
+        #expect(CoinflipMatch(bestOf: 3, flipper: .anyone, participants: [ann, bob]).canFlipAll(as: 1))
+        #expect(CoinflipMatch(bestOf: 3, flipper: .starter, participants: [ann, bob]).canFlipAll(as: 0))
+        #expect(!CoinflipMatch(bestOf: 3, flipper: .starter, participants: [ann, bob]).canFlipAll(as: 1))
+        #expect(!CoinflipMatch(bestOf: 3, flipper: .turns, participants: [ann, bob]).canFlipAll(as: 1))
+        #expect(!CoinflipMatch(bestOf: 3, callsIt: true, participants: [ann, bob]).canFlipAll(as: 0))
+    }
+
+    @Test func throughRoundGoesBackToAnEarlierRound() {
+        var match = CoinflipMatch(bestOf: 5, participants: [ann])
+        var results: [CoinflipResult] = [.heads, .tails, .heads, .heads]
+        match.flipAll(as: 0) { results.removeFirst() }
+        #expect(match.throughRound(2).rounds.map(\.result) == [.heads, .tails])
+        #expect(match.throughRound(4) == match)
+        #expect(match.throughRound(0).rounds.isEmpty)
+    }
+
     // MARK: Calls
 
     @Test func callIsRecordedWhenTheMatchCallsIt() {
