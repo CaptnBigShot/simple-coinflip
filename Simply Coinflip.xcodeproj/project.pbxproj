@@ -7,15 +7,21 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		C0FF1E000000000000000031 /* DemoRecordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1E000000000000000030 /* DemoRecordingTests.swift */; };
-		C0FF1E000000000000000032 /* DemoRecordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1E000000000000000030 /* DemoRecordingTests.swift */; };
-		C0FF1E000000000000000011 /* CoinReveal.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1E000000000000000010 /* CoinReveal.swift */; };
-		C0FF1E000000000000000012 /* CoinReveal.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1E000000000000000010 /* CoinReveal.swift */; };
-		C0FF1E000000000000000021 /* CoinRevealTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1E000000000000000020 /* CoinRevealTests.swift */; };
-		C0FF1E000000000000000022 /* CoinRevealTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1E000000000000000020 /* CoinRevealTests.swift */; };
-		C0FF1E000000000000000001 /* CoinflipSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EBFB1E2C1E473A00B42D39 /* CoinflipSessionTests.swift */; };
-		C0FF1E000000000000000002 /* CoinflipUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EBFB282C1E473A00B42D39 /* CoinflipUITests.swift */; };
-		C0FF1E000000000000000003 /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EBFB2A2C1E473A00B42D39 /* LaunchTests.swift */; };
+		02F9BEB98A88CAF6951035C8 /* CoinflipMatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = B676E735D64715E25C7D45CE /* CoinflipMatch.swift */; };
+		06B40409246A5B61A6BF25E1 /* CoinflipMatch+Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CC4CFC5F1857D37BB7A4277 /* CoinflipMatch+Link.swift */; };
+		15C20757EDE81F3393ED01E8 /* CoinflipMatch+Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CC4CFC5F1857D37BB7A4277 /* CoinflipMatch+Link.swift */; };
+		1BA490B8C51F193FF5B31449 /* CoinflipMatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1256505B98E806FEF1993052 /* CoinflipMatchTests.swift */; };
+		22ADEB2307F6EE9F03A5900D /* MessagesDemoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB015790C4613AB9E070ABE2 /* MessagesDemoTests.swift */; };
+		291387F3C1DEEAB1C72171DD /* CoinflipMatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1256505B98E806FEF1993052 /* CoinflipMatchTests.swift */; };
+		2BD8227D638A173B6D876251 /* MatchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4486C57B6C10A568E9D9D746 /* MatchUITests.swift */; };
+		2C8B3B4C44D2CDFC70001038 /* MessagesDemoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB015790C4613AB9E070ABE2 /* MessagesDemoTests.swift */; };
+		2E066D40FF681937B9FD62C2 /* MatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C174203ABD412C1990921C47 /* MatchView.swift */; };
+		38C98D9A65600AB44FDE6495 /* CoinflipMatchLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7AF687F0E5236154BED48B8 /* CoinflipMatchLinkTests.swift */; };
+		3A664DE201C7EAE8CE004FA1 /* MatchCoin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F646C39A9C8DA39C304921F /* MatchCoin.swift */; };
+		495731EBC2520ABAC93583CA /* MatchCoin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F646C39A9C8DA39C304921F /* MatchCoin.swift */; };
+		50484F7B5F63FC139A7B1820 /* CoinflipMatch+Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7698B88B1ED1C9B7D542563D /* CoinflipMatch+Text.swift */; };
+		5873375BE023D7CB1F25ADBA /* MatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C174203ABD412C1990921C47 /* MatchView.swift */; };
+		5E946CF97D5C7C37B48D73BA /* MatchCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F35540C561912104B65BCC16 /* MatchCard.swift */; };
 		67A3A4442C309AB600F4CD94 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 67A3A4432C309AB600F4CD94 /* Preview Assets.xcassets */; };
 		67A3A45D2C309AB600F4CD94 /* Simply Coinflip Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 67A3A43A2C309AB600F4CD94 /* Simply Coinflip Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		67A3A4682C309B5700F4CD94 /* CoinflipHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EBFB3E2C27C41000B42D39 /* CoinflipHome.swift */; };
@@ -39,7 +45,43 @@
 		67EBFB462C27C48A00B42D39 /* CoinflipResult+Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EBFB452C27C48A00B42D39 /* CoinflipResult+Appearance.swift */; };
 		67EBFB482C2B826900B42D39 /* CoinflipStatsStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EBFB472C2B826900B42D39 /* CoinflipStatsStack.swift */; };
 		67EBFB4A2C2B856E00B42D39 /* CoinflipCoin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EBFB492C2B856E00B42D39 /* CoinflipCoin.swift */; };
+		6D5F4ACE5AD84A92D93607F2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ACFE74322346C236079EDA50 /* Assets.xcassets */; };
+		6E74D2183DBCBA74E7F2C7AD /* MatchActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D9872B51A5876D181B5EB1 /* MatchActions.swift */; };
+		736E460CA6A7D50EC9C7290F /* CoinflipMatchLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7AF687F0E5236154BED48B8 /* CoinflipMatchLinkTests.swift */; };
+		786389350C9FAFDFF8FA5E86 /* MessagesRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D5D188FDA06F8C5538C4ECD /* MessagesRoot.swift */; };
+		7D48E021535315E369A15B00 /* MatchComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB6808CAD3422D59B936D324 /* MatchComposer.swift */; };
+		8290F3B5B6D5E199209C1FEE /* MatchComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB6808CAD3422D59B936D324 /* MatchComposer.swift */; };
+		88AF17C6C0D39FFC289C656C /* MatchMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA3413DE6D3677F78641E907 /* MatchMessage.swift */; };
+		88EA62F4253E4261AB230146 /* QuickFlipPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E12CD757248EAEF047CF302 /* QuickFlipPanel.swift */; };
+		8C5CAD38ED451C2343628FED /* MessagesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BBCD5670A1102A74D67D1AB /* MessagesViewController.swift */; };
+		93FF48B06E9D29845180345D /* MessagesRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D5D188FDA06F8C5538C4ECD /* MessagesRoot.swift */; };
+		977FF9EEC97AEE51F60E16FD /* Simply Coinflip Messages.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A3E003E16E9C8E06899BDDD3 /* Simply Coinflip Messages.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A2244B7940A05B9E966A864C /* CoinflipMatch+Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7698B88B1ED1C9B7D542563D /* CoinflipMatch+Text.swift */; };
+		ABFA94F0AB3AD09276E9B98C /* MatchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4486C57B6C10A568E9D9D746 /* MatchUITests.swift */; };
+		AE0B3B0056635E08DBBBA464 /* CoinflipMatch+Link.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CC4CFC5F1857D37BB7A4277 /* CoinflipMatch+Link.swift */; };
 		AEA5D1232C30788E0098247B /* CoinflipLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEA5D1222C30788E0098247B /* CoinflipLayout.swift */; };
+		AF98EC6252BC8EDE644C61F3 /* MatchHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C66BFD9854DB42855ECF606 /* MatchHarness.swift */; };
+		B96B5216F3B5C3CB3448FC8E /* CoinflipMatchTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E14EEF2E12554AD5F8D7C07F /* CoinflipMatchTextTests.swift */; };
+		BCB125F79F51823C316E371C /* CoinflipResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EBFB432C27C48100B42D39 /* CoinflipResult.swift */; };
+		BDD465AED4C45B4D528D339E /* CoinflipMatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = B676E735D64715E25C7D45CE /* CoinflipMatch.swift */; };
+		BF5ABBF736C482E0F046FD09 /* MatchCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F35540C561912104B65BCC16 /* MatchCard.swift */; };
+		C0FF1E000000000000000001 /* CoinflipSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EBFB1E2C1E473A00B42D39 /* CoinflipSessionTests.swift */; };
+		C0FF1E000000000000000002 /* CoinflipUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EBFB282C1E473A00B42D39 /* CoinflipUITests.swift */; };
+		C0FF1E000000000000000003 /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EBFB2A2C1E473A00B42D39 /* LaunchTests.swift */; };
+		C0FF1E000000000000000011 /* CoinReveal.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1E000000000000000010 /* CoinReveal.swift */; };
+		C0FF1E000000000000000012 /* CoinReveal.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1E000000000000000010 /* CoinReveal.swift */; };
+		C0FF1E000000000000000021 /* CoinRevealTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1E000000000000000020 /* CoinRevealTests.swift */; };
+		C0FF1E000000000000000022 /* CoinRevealTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1E000000000000000020 /* CoinRevealTests.swift */; };
+		C0FF1E000000000000000031 /* DemoRecordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1E000000000000000030 /* DemoRecordingTests.swift */; };
+		C0FF1E000000000000000032 /* DemoRecordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1E000000000000000030 /* DemoRecordingTests.swift */; };
+		CDB28DA95DC7F67A359C0458 /* QuickFlipPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E12CD757248EAEF047CF302 /* QuickFlipPanel.swift */; };
+		D03261E9427B891AFC241F81 /* CoinflipMatchTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E14EEF2E12554AD5F8D7C07F /* CoinflipMatchTextTests.swift */; };
+		D05C087C691B11AB3B32990D /* CoinReveal.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF1E000000000000000010 /* CoinReveal.swift */; };
+		D80893428CA3CADEDC70CA5A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2E01580515942237BD50C21A /* Foundation.framework */; };
+		DBBF30CC949AD895C923F9B0 /* CoinflipResult+Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EBFB452C27C48A00B42D39 /* CoinflipResult+Appearance.swift */; };
+		E5344387E164084E0D21FCD5 /* CoinflipMatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = B676E735D64715E25C7D45CE /* CoinflipMatch.swift */; };
+		ED6C71C3D5643750A71A9CC0 /* CoinflipMatch+Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7698B88B1ED1C9B7D542563D /* CoinflipMatch+Text.swift */; };
+		FA47D49755D250EA236C6E1D /* MatchActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D9872B51A5876D181B5EB1 /* MatchActions.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -78,6 +120,13 @@
 			remoteGlobalIDString = 67EBFB0A2C1E473900B42D39;
 			remoteInfo = "Simply Coinflip";
 		};
+		8B78C14F8FB3A77EB188099C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6740865F2BD080D200EF5F40 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 04E4E4EB934A4C05FD2A0E0F;
+			remoteInfo = "Simply Coinflip Messages";
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -92,12 +141,26 @@
 			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DFBCC8156EBFC2254F92B024 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				977FF9EEC97AEE51F60E16FD /* Simply Coinflip Messages.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		C0FF1E000000000000000030 /* DemoRecordingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRecordingTests.swift; sourceTree = "<group>"; };
-		C0FF1E000000000000000010 /* CoinReveal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinReveal.swift; sourceTree = "<group>"; };
-		C0FF1E000000000000000020 /* CoinRevealTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinRevealTests.swift; sourceTree = "<group>"; };
+		0BBCD5670A1102A74D67D1AB /* MessagesViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MessagesViewController.swift; sourceTree = "<group>"; };
+		0CC4CFC5F1857D37BB7A4277 /* CoinflipMatch+Link.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CoinflipMatch+Link.swift"; sourceTree = "<group>"; };
+		1256505B98E806FEF1993052 /* CoinflipMatchTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoinflipMatchTests.swift; sourceTree = "<group>"; };
+		2E01580515942237BD50C21A /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		2E12CD757248EAEF047CF302 /* QuickFlipPanel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuickFlipPanel.swift; sourceTree = "<group>"; };
+		4486C57B6C10A568E9D9D746 /* MatchUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchUITests.swift; sourceTree = "<group>"; };
 		6775AF6F2BD427CA005BC5B1 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
 		678ECFEF2C309813008329D3 /* Simply Coinflip.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Simply Coinflip.xctestplan"; sourceTree = "<group>"; };
 		67A3A43A2C309AB600F4CD94 /* Simply Coinflip Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Simply Coinflip Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -119,7 +182,26 @@
 		67EBFB452C27C48A00B42D39 /* CoinflipResult+Appearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CoinflipResult+Appearance.swift"; sourceTree = "<group>"; };
 		67EBFB472C2B826900B42D39 /* CoinflipStatsStack.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CoinflipStatsStack.swift; sourceTree = "<group>"; };
 		67EBFB492C2B856E00B42D39 /* CoinflipCoin.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CoinflipCoin.swift; sourceTree = "<group>"; };
+		7698B88B1ED1C9B7D542563D /* CoinflipMatch+Text.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CoinflipMatch+Text.swift"; sourceTree = "<group>"; };
+		9C66BFD9854DB42855ECF606 /* MatchHarness.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchHarness.swift; sourceTree = "<group>"; };
+		9D5D188FDA06F8C5538C4ECD /* MessagesRoot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MessagesRoot.swift; sourceTree = "<group>"; };
+		9F646C39A9C8DA39C304921F /* MatchCoin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchCoin.swift; sourceTree = "<group>"; };
+		A3E003E16E9C8E06899BDDD3 /* Simply Coinflip Messages.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Simply Coinflip Messages.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		ACFE74322346C236079EDA50 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AEA5D1222C30788E0098247B /* CoinflipLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinflipLayout.swift; sourceTree = "<group>"; };
+		B676E735D64715E25C7D45CE /* CoinflipMatch.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoinflipMatch.swift; sourceTree = "<group>"; };
+		C0FF1E000000000000000010 /* CoinReveal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinReveal.swift; sourceTree = "<group>"; };
+		C0FF1E000000000000000020 /* CoinRevealTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinRevealTests.swift; sourceTree = "<group>"; };
+		C0FF1E000000000000000030 /* DemoRecordingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRecordingTests.swift; sourceTree = "<group>"; };
+		C174203ABD412C1990921C47 /* MatchView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchView.swift; sourceTree = "<group>"; };
+		C5D9872B51A5876D181B5EB1 /* MatchActions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchActions.swift; sourceTree = "<group>"; };
+		E14EEF2E12554AD5F8D7C07F /* CoinflipMatchTextTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoinflipMatchTextTests.swift; sourceTree = "<group>"; };
+		E4709E50FD9CAA8E61B25995 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		EB015790C4613AB9E070ABE2 /* MessagesDemoTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MessagesDemoTests.swift; sourceTree = "<group>"; };
+		F35540C561912104B65BCC16 /* MatchCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchCard.swift; sourceTree = "<group>"; };
+		F7AF687F0E5236154BED48B8 /* CoinflipMatchLinkTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoinflipMatchLinkTests.swift; sourceTree = "<group>"; };
+		FA3413DE6D3677F78641E907 /* MatchMessage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchMessage.swift; sourceTree = "<group>"; };
+		FB6808CAD3422D59B936D324 /* MatchComposer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MatchComposer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -165,19 +247,45 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F8141457862593C02BCDE26C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D80893428CA3CADEDC70CA5A /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		3CBD5DA8689C5D2961A15417 /* Match */ = {
+			isa = PBXGroup;
+			children = (
+				C5D9872B51A5876D181B5EB1 /* MatchActions.swift */,
+				9F646C39A9C8DA39C304921F /* MatchCoin.swift */,
+				F35540C561912104B65BCC16 /* MatchCard.swift */,
+				2E12CD757248EAEF047CF302 /* QuickFlipPanel.swift */,
+				FB6808CAD3422D59B936D324 /* MatchComposer.swift */,
+				C174203ABD412C1990921C47 /* MatchView.swift */,
+				9D5D188FDA06F8C5538C4ECD /* MessagesRoot.swift */,
+				9C66BFD9854DB42855ECF606 /* MatchHarness.swift */,
+			);
+			name = Match;
+			path = Match;
+			sourceTree = "<group>";
+		};
 		6740865E2BD080D200EF5F40 = {
 			isa = PBXGroup;
 			children = (
 				678ECFEF2C309813008329D3 /* Simply Coinflip.xctestplan */,
 				6775AF6F2BD427CA005BC5B1 /* .gitignore */,
 				67EBFB0C2C1E473900B42D39 /* Simply Coinflip */,
+				E9E071FB8210D5B80BDE5667 /* Simply Coinflip Messages */,
 				67EBFB1D2C1E473A00B42D39 /* Simply Coinflip Tests */,
 				67EBFB272C1E473A00B42D39 /* Simply Coinflip UITests */,
 				67A3A43B2C309AB600F4CD94 /* Simply Coinflip Watch App */,
 				674086662BD080D200EF5F40 /* Products */,
+				C31E724D13D14194D1690A3D /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -190,6 +298,7 @@
 				67A3A43A2C309AB600F4CD94 /* Simply Coinflip Watch App.app */,
 				67A3A4492C309AB600F4CD94 /* Simply Coinflip Watch AppTests.xctest */,
 				67A3A4532C309AB600F4CD94 /* Simply Coinflip Watch AppUITests.xctest */,
+				A3E003E16E9C8E06899BDDD3 /* Simply Coinflip Messages.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -235,6 +344,9 @@
 			children = (
 				67EBFB1E2C1E473A00B42D39 /* CoinflipSessionTests.swift */,
 				C0FF1E000000000000000020 /* CoinRevealTests.swift */,
+				1256505B98E806FEF1993052 /* CoinflipMatchTests.swift */,
+				F7AF687F0E5236154BED48B8 /* CoinflipMatchLinkTests.swift */,
+				E14EEF2E12554AD5F8D7C07F /* CoinflipMatchTextTests.swift */,
 			);
 			path = "Simply Coinflip Tests";
 			sourceTree = "<group>";
@@ -245,6 +357,8 @@
 				67EBFB282C1E473A00B42D39 /* CoinflipUITests.swift */,
 				67EBFB2A2C1E473A00B42D39 /* LaunchTests.swift */,
 				C0FF1E000000000000000030 /* DemoRecordingTests.swift */,
+				4486C57B6C10A568E9D9D746 /* MatchUITests.swift */,
+				EB015790C4613AB9E070ABE2 /* MessagesDemoTests.swift */,
 			);
 			path = "Simply Coinflip UITests";
 			sourceTree = "<group>";
@@ -253,6 +367,7 @@
 			isa = PBXGroup;
 			children = (
 				67EBFB3D2C27C40400B42D39 /* Coinflip */,
+				3CBD5DA8689C5D2961A15417 /* Match */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -275,13 +390,61 @@
 				67EBFB412C27C47700B42D39 /* CoinflipSession.swift */,
 				67EBFB432C27C48100B42D39 /* CoinflipResult.swift */,
 				C0FF1E000000000000000010 /* CoinReveal.swift */,
+				B676E735D64715E25C7D45CE /* CoinflipMatch.swift */,
+				0CC4CFC5F1857D37BB7A4277 /* CoinflipMatch+Link.swift */,
+				7698B88B1ED1C9B7D542563D /* CoinflipMatch+Text.swift */,
 			);
 			path = Models;
+			sourceTree = "<group>";
+		};
+		91F80A30A261DC54EFFE58F0 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				2E01580515942237BD50C21A /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		C31E724D13D14194D1690A3D /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				91F80A30A261DC54EFFE58F0 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		E9E071FB8210D5B80BDE5667 /* Simply Coinflip Messages */ = {
+			isa = PBXGroup;
+			children = (
+				0BBCD5670A1102A74D67D1AB /* MessagesViewController.swift */,
+				FA3413DE6D3677F78641E907 /* MatchMessage.swift */,
+				E4709E50FD9CAA8E61B25995 /* Info.plist */,
+				ACFE74322346C236079EDA50 /* Assets.xcassets */,
+			);
+			name = "Simply Coinflip Messages";
+			path = "Simply Coinflip Messages";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		04E4E4EB934A4C05FD2A0E0F /* Simply Coinflip Messages */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CDAAD2E10E88D84D63879A0B /* Build configuration list for PBXNativeTarget "Simply Coinflip Messages" */;
+			buildPhases = (
+				D706FFD414A42C354186E133 /* Sources */,
+				F8141457862593C02BCDE26C /* Frameworks */,
+				FA8C36269C79A4FE0E51D22D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Simply Coinflip Messages";
+			productName = "Simply Coinflip Messages";
+			productReference = A3E003E16E9C8E06899BDDD3 /* Simply Coinflip Messages.appex */;
+			productType = "com.apple.product-type.app-extension.messages";
+		};
 		67A3A4392C309AB600F4CD94 /* Simply Coinflip Watch App */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 67A3A4652C309AB600F4CD94 /* Build configuration list for PBXNativeTarget "Simply Coinflip Watch App" */;
@@ -343,11 +506,13 @@
 				67EBFB082C1E473900B42D39 /* Frameworks */,
 				67EBFB092C1E473900B42D39 /* Resources */,
 				67A3A45E2C309AB600F4CD94 /* Embed Watch Content */,
+				DFBCC8156EBFC2254F92B024 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				67A3A45C2C309AB600F4CD94 /* PBXTargetDependency */,
+				32AB646EC35BE8D96F2622DB /* PBXTargetDependency */,
 			);
 			name = "Simply Coinflip";
 			productName = "Simply Coinflip";
@@ -443,6 +608,7 @@
 				67A3A4392C309AB600F4CD94 /* Simply Coinflip Watch App */,
 				67A3A4482C309AB600F4CD94 /* Simply Coinflip Watch AppTests */,
 				67A3A4522C309AB600F4CD94 /* Simply Coinflip Watch AppUITests */,
+				04E4E4EB934A4C05FD2A0E0F /* Simply Coinflip Messages */,
 			);
 		};
 /* End PBXProject section */
@@ -494,6 +660,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FA8C36269C79A4FE0E51D22D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6D5F4ACE5AD84A92D93607F2 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -510,6 +684,9 @@
 				67A3A46D2C309B5700F4CD94 /* CoinflipCoin.swift in Sources */,
 				67A3A46E2C309B5700F4CD94 /* CoinflipResult.swift in Sources */,
 				67A3A46F2C309B5700F4CD94 /* Simply_Coinflip_App.swift in Sources */,
+				E5344387E164084E0D21FCD5 /* CoinflipMatch.swift in Sources */,
+				AE0B3B0056635E08DBBBA464 /* CoinflipMatch+Link.swift in Sources */,
+				50484F7B5F63FC139A7B1820 /* CoinflipMatch+Text.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -519,6 +696,9 @@
 			files = (
 				C0FF1E000000000000000022 /* CoinRevealTests.swift in Sources */,
 				C0FF1E000000000000000001 /* CoinflipSessionTests.swift in Sources */,
+				291387F3C1DEEAB1C72171DD /* CoinflipMatchTests.swift in Sources */,
+				38C98D9A65600AB44FDE6495 /* CoinflipMatchLinkTests.swift in Sources */,
+				B96B5216F3B5C3CB3448FC8E /* CoinflipMatchTextTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -529,6 +709,8 @@
 				C0FF1E000000000000000032 /* DemoRecordingTests.swift in Sources */,
 				C0FF1E000000000000000002 /* CoinflipUITests.swift in Sources */,
 				C0FF1E000000000000000003 /* LaunchTests.swift in Sources */,
+				ABFA94F0AB3AD09276E9B98C /* MatchUITests.swift in Sources */,
+				2C8B3B4C44D2CDFC70001038 /* MessagesDemoTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -545,6 +727,17 @@
 				AEA5D1232C30788E0098247B /* CoinflipLayout.swift in Sources */,
 				67EBFB0E2C1E473900B42D39 /* Simply_Coinflip_App.swift in Sources */,
 				67EBFB462C27C48A00B42D39 /* CoinflipResult+Appearance.swift in Sources */,
+				BDD465AED4C45B4D528D339E /* CoinflipMatch.swift in Sources */,
+				06B40409246A5B61A6BF25E1 /* CoinflipMatch+Link.swift in Sources */,
+				A2244B7940A05B9E966A864C /* CoinflipMatch+Text.swift in Sources */,
+				FA47D49755D250EA236C6E1D /* MatchActions.swift in Sources */,
+				3A664DE201C7EAE8CE004FA1 /* MatchCoin.swift in Sources */,
+				5E946CF97D5C7C37B48D73BA /* MatchCard.swift in Sources */,
+				CDB28DA95DC7F67A359C0458 /* QuickFlipPanel.swift in Sources */,
+				7D48E021535315E369A15B00 /* MatchComposer.swift in Sources */,
+				5873375BE023D7CB1F25ADBA /* MatchView.swift in Sources */,
+				786389350C9FAFDFF8FA5E86 /* MessagesRoot.swift in Sources */,
+				AF98EC6252BC8EDE644C61F3 /* MatchHarness.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -554,6 +747,9 @@
 			files = (
 				C0FF1E000000000000000021 /* CoinRevealTests.swift in Sources */,
 				67EBFB1F2C1E473A00B42D39 /* CoinflipSessionTests.swift in Sources */,
+				1BA490B8C51F193FF5B31449 /* CoinflipMatchTests.swift in Sources */,
+				736E460CA6A7D50EC9C7290F /* CoinflipMatchLinkTests.swift in Sources */,
+				D03261E9427B891AFC241F81 /* CoinflipMatchTextTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -564,12 +760,42 @@
 				C0FF1E000000000000000031 /* DemoRecordingTests.swift in Sources */,
 				67EBFB2B2C1E473A00B42D39 /* LaunchTests.swift in Sources */,
 				67EBFB292C1E473A00B42D39 /* CoinflipUITests.swift in Sources */,
+				2BD8227D638A173B6D876251 /* MatchUITests.swift in Sources */,
+				22ADEB2307F6EE9F03A5900D /* MessagesDemoTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D706FFD414A42C354186E133 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				02F9BEB98A88CAF6951035C8 /* CoinflipMatch.swift in Sources */,
+				15C20757EDE81F3393ED01E8 /* CoinflipMatch+Link.swift in Sources */,
+				ED6C71C3D5643750A71A9CC0 /* CoinflipMatch+Text.swift in Sources */,
+				BCB125F79F51823C316E371C /* CoinflipResult.swift in Sources */,
+				D05C087C691B11AB3B32990D /* CoinReveal.swift in Sources */,
+				DBBF30CC949AD895C923F9B0 /* CoinflipResult+Appearance.swift in Sources */,
+				6E74D2183DBCBA74E7F2C7AD /* MatchActions.swift in Sources */,
+				495731EBC2520ABAC93583CA /* MatchCoin.swift in Sources */,
+				BF5ABBF736C482E0F046FD09 /* MatchCard.swift in Sources */,
+				88EA62F4253E4261AB230146 /* QuickFlipPanel.swift in Sources */,
+				8290F3B5B6D5E199209C1FEE /* MatchComposer.swift in Sources */,
+				2E066D40FF681937B9FD62C2 /* MatchView.swift in Sources */,
+				93FF48B06E9D29845180345D /* MessagesRoot.swift in Sources */,
+				8C5CAD38ED451C2343628FED /* MessagesViewController.swift in Sources */,
+				88AF17C6C0D39FFC289C656C /* MatchMessage.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		32AB646EC35BE8D96F2622DB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = "Simply Coinflip Messages";
+			target = 04E4E4EB934A4C05FD2A0E0F /* Simply Coinflip Messages */;
+			targetProxy = 8B78C14F8FB3A77EB188099C /* PBXContainerItemProxy */;
+		};
 		67A3A44B2C309AB600F4CD94 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 67A3A4392C309AB600F4CD94 /* Simply Coinflip Watch App */;
@@ -598,6 +824,35 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		5C672A7A0F2779504FD6EF15 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 45BFR3YKH6;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Simply Coinflip Messages/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Simply Coinflip";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.simply-coinflip.MessagesExtension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		6740868F2BD080D400EF5F40 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -723,14 +978,14 @@
 				DEVELOPMENT_TEAM = 45BFR3YKH6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = "Simply Coinflip Watch";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "simplesoftworks.simply-coinflip";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.simply-coinflip.watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -753,14 +1008,14 @@
 				DEVELOPMENT_TEAM = 45BFR3YKH6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = "Simply Coinflip Watch";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "simplesoftworks.simply-coinflip";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.simply-coinflip.watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -782,7 +1037,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 45BFR3YKH6;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.Simply-Coinflip-Watch-AppTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -803,7 +1058,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 45BFR3YKH6;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.Simply-Coinflip-Watch-AppTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -824,7 +1079,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 45BFR3YKH6;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.Simply-Coinflip-Watch-AppUITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -844,7 +1099,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 45BFR3YKH6;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.Simply-Coinflip-Watch-AppUITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -870,8 +1125,8 @@
 				DEVELOPMENT_TEAM = 45BFR3YKH6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = "Simply Coinflip";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -883,7 +1138,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.simply-coinflip";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -906,8 +1161,8 @@
 				DEVELOPMENT_TEAM = 45BFR3YKH6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = "Simply Coinflip";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -919,7 +1174,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.simply-coinflip";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -939,7 +1194,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.simply-coinflip.tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -959,7 +1214,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.simply-coinflip.tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -979,7 +1234,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.simply-coinflip.uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
@@ -999,7 +1254,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.simply-coinflip.uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
@@ -1011,6 +1266,34 @@
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
+		};
+		9897730B3FE017C3CFE4B0B9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 45BFR3YKH6;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Simply Coinflip Messages/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Simply Coinflip";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = "simplesoftworks.simply-coinflip.MessagesExtension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
 		};
 /* End XCBuildConfiguration section */
 
@@ -1074,6 +1357,15 @@
 			buildConfigurations = (
 				67EBFB302C1E473A00B42D39 /* Debug */,
 				67EBFB312C1E473A00B42D39 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CDAAD2E10E88D84D63879A0B /* Build configuration list for PBXNativeTarget "Simply Coinflip Messages" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5C672A7A0F2779504FD6EF15 /* Release */,
+				9897730B3FE017C3CFE4B0B9 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
